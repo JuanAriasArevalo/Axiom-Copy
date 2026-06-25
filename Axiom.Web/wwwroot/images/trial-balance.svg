@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title desc">
+  <title>Trial Balance</title>
+  <desc>Balanced scale representing debit and credit totals</desc>
+  <defs>
+    <linearGradient id="g" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#2563EB"/>
+      <stop offset="1" stop-color="#0F172A"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="6" width="52" height="52" rx="14" fill="url(#g)"/>
+  <path d="M32 17v30M22 47h20" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+  <path d="M18 25h28" stroke="#FACC15" stroke-width="4" stroke-linecap="round"/>
+  <path d="M18 25l-7 13h14l-7-13zM46 25l-7 13h14l-7-13z" fill="#FFFFFF"/>
+  <path d="M14 38h8M42 38h8" stroke="#2563EB" stroke-width="3" stroke-linecap="round"/>
+</svg>

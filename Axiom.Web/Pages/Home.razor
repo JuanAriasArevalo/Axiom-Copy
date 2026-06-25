@@ -1,0 +1,130 @@
+﻿@page "/"
+@using Axiom.Shared.Models
+@using Axiom.DataServices.Interfaces
+@inject IProductDataService ProductDataService
+
+<PageTitle>Dashboard | Axiom</PageTitle>
+
+<div class="ax-dashboard-header">
+    <div>
+        <h1 class="ax-page-title">Dashboard</h1>
+        <div class="ax-page-subtitle">Unified Data, Smarter Business</div>
+    </div>
+
+    <RadzenButton Text="Refresh" Icon="refresh" ButtonStyle="ButtonStyle.Primary" Click="@LoadProductsAsync" />
+</div>
+
+<div class="ax-kpi-grid">
+    <RadzenCard class="ax-card ax-kpi-card">
+        <div class="ax-kpi-label">Products</div>
+        <div class="ax-kpi-value">@ProductCount</div>
+        <p class="ax-kpi-note">Items currently tracked</p>
+    </RadzenCard>
+
+    <RadzenCard class="ax-card ax-kpi-card">
+        <div class="ax-kpi-label">Services</div>
+        <div class="ax-kpi-value">@ServiceCount</div>
+        <p class="ax-kpi-note">Products marked as services</p>
+    </RadzenCard>
+
+    <RadzenCard class="ax-card ax-kpi-card">
+        <div class="ax-kpi-label">Inventory Items</div>
+        <div class="ax-kpi-value">@InventoryItemCount</div>
+        <p class="ax-kpi-note">Products tracked as stock</p>
+    </RadzenCard>
+
+    <RadzenCard class="ax-card ax-kpi-card">
+        <div class="ax-kpi-label">System Status</div>
+        <div class="ax-kpi-value">Ready</div>
+        <p class="ax-kpi-note">Workspace dashboard online</p>
+    </RadzenCard>
+</div>
+
+<div class="ax-content-grid">
+    <RadzenCard class="ax-card ax-section-card">
+        <h2 class="ax-section-title">Products</h2>
+
+        @if (products == null)
+        {
+            <p class="ax-empty-state">Loading products...</p>
+        }
+        else if (loadError is not null)
+        {
+            <p class="ax-empty-state">@loadError</p>
+        }
+        else if (products.Count == 0)
+        {
+            <p class="ax-empty-state">No products are available yet.</p>
+        }
+        else
+        {
+            <table class="table ax-dashboard-table">
+                <thead>
+                    <tr>
+                        <th>Code</th>
+                        <th>Name</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var product in products.Take(8))
+                    {
+                        <tr>
+                            <td>@product.Code</td>
+                            <td>@product.Name</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </RadzenCard>
+
+    <RadzenCard class="ax-card ax-section-card">
+        <h2 class="ax-section-title">Operations</h2>
+        <table class="table ax-dashboard-table">
+            <tbody>
+                <tr>
+                    <td>Accounting</td>
+                    <td class="text-end">Open</td>
+                </tr>
+                <tr>
+                    <td>Banking</td>
+                    <td class="text-end">Open</td>
+                </tr>
+                <tr>
+                    <td>Inventory</td>
+                    <td class="text-end">Open</td>
+                </tr>
+            </tbody>
+        </table>
+    </RadzenCard>
+</div>
+
+@code {
+    private IReadOnlyList<ProductDto>? products;
+    private string? loadError;
+
+    private int ProductCount => products?.Count ?? 0;
+    private int ServiceCount => products?.Count(product => product.IsService) ?? 0;
+    private int InventoryItemCount => products?.Count(product => !product.IsService) ?? 0;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadProductsAsync();
+    }
+
+    private async Task LoadProductsAsync()
+    {
+        try
+        {
+            loadError = null;
+            products = null;
+            products = (await ProductDataService.GetAllAsync()).ToList();
+        }
+        catch (Exception ex)
+        {
+            products = Array.Empty<ProductDto>();
+            loadError = "Product data is not available right now.";
+            Console.WriteLine($"Error fetching products: {ex.Message}");
+        }
+    }
+}

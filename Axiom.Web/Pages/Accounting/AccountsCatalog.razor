@@ -1,0 +1,276 @@
+@page "/Accounting/AccountsCatalog"
+
+@attribute [Authorize]
+@inherits CompanyScopedEditableGridComponent<AccountingAccountDto>
+
+@inject IAccountingAccountDataService AccountingAccountService
+
+<PageTitle>Accounting Accounts Catalog</PageTitle>
+
+<RadzenStack Gap="1rem">
+    <RadzenRow AlignItems="AlignItems.Center">
+        <RadzenColumn>
+            <RadzenText Text="Accounting Accounts Catalog" TextStyle="TextStyle.H5" class="m-0"/>
+        </RadzenColumn>
+
+        <RadzenColumn Size="12" SizeMD="4" class="rz-text-align-end">
+            <RadzenButton Icon="refresh" Text="Refresh" ButtonStyle="ButtonStyle.Primary"
+                          Disabled="@(IsLoading && !IsEditing)" Click="@RefreshAsync" Variant="Variant.Text"/>
+        </RadzenColumn>
+    </RadzenRow>
+
+    <AxiomDataGrid TItem="AccountingAccountDto" Data="@Items" Count="@Items.Count" IsLoading="@IsLoading"
+                   KeyProperty="Id" @ref="@Grid" RowCreate="@OnCreateRow" RowUpdate="@OnUpdateRow">
+        <HeaderTemplate>
+            <RadzenButton Icon="add_circle" Text="New Account" Click="@AddItem" Variant="Variant.Text"
+                          ButtonStyle="ButtonStyle.Success" Disabled="@IsEditing"/>
+        </HeaderTemplate>
+        <Columns>
+            <RadzenDataGridColumn TItem="AccountingAccountDto" Title="Code"
+                                  Property="@nameof(AccountingAccountDto.Code)" width="14rem">
+                <Template Context="acc">
+                    <RadzenText Text="@acc.Code" TextStyle="TextStyle.Body2"/>
+                </Template>
+                <EditTemplate Context="acc">
+                    <RadzenTextBox @bind-Value="acc.Code" Name="code"/>
+                    <RadzenRequiredValidator Text="Code is required" Component="code" Popup="true"/>
+                    <RadzenLengthValidator Max="50" Text="Code must be 50 characters or less" Component="code"
+                                           Popup="true"/>
+                    <RadzenCustomValidator Validator="@(() => ValidateAccountCode(acc))" Text="Code is not valid"
+                                           Component="code" Popup="true"/>
+                </EditTemplate>
+            </RadzenDataGridColumn>
+            <RadzenDataGridColumn TItem="AccountingAccountDto" Title="Name"
+                                  Property="@nameof(AccountingAccountDto.Name)" Width="18rem">
+                <Template Context="acc">
+                    <RadzenText Text="@acc.Name" TextStyle="TextStyle.Body2"/>
+                </Template>
+                <EditTemplate Context="acc">
+                    <RadzenTextBox @bind-Value="acc.Name" Name="name"/>
+                    <RadzenRequiredValidator Text="Name is required" Component="name" Popup="true"/>
+                    <RadzenLengthValidator Max="200" Text="Name must be 200 characters or less" Component="name"
+                                           Popup="true"/>
+                </EditTemplate>
+            </RadzenDataGridColumn>
+            <RadzenDataGridColumn TItem="AccountingAccountDto" Title="Type"
+                                  Property="@nameof(AccountingAccountDto.AccountType)" Width="7rem">
+                <Template Context="acc">
+                    <RadzenText Text="@acc.AccountType" TextStyle="TextStyle.Body2"/>
+                </Template>
+                <EditTemplate Context="acc">
+                    <RadzenDropDown TValue="string" @bind-Value="acc.AccountType" Data="@(AccountType.AllTypes)"
+                                    Name="type"/>
+                    <RadzenRequiredValidator Text="Type is required" Component="type" Popup="true"/>
+                </EditTemplate>
+            </RadzenDataGridColumn>
+            <RadzenDataGridColumn TItem="AccountingAccountDto" Title="Normal Balance"
+                                  Property="@nameof(AccountingAccountDto.NormalBalance)" Width="10rem">
+                <Template Context="acc">
+                    <RadzenText Text="@acc.NormalBalance" TextStyle="TextStyle.Body2"/>
+                </Template>
+                <EditTemplate Context="acc">
+                    <RadzenDropDown TValue="string" @bind-Value="acc.NormalBalance" Data="@(NormalBalance.AllBalances)"
+                                    Name="balance"/>
+                    <RadzenRequiredValidator Text="Normal Balance is required" Component="balance" Popup="true"/>
+                </EditTemplate>
+            </RadzenDataGridColumn>
+            <RadzenDataGridColumn TItem="AccountingAccountDto" Title="Is Posting?"
+                                  Property="@nameof(AccountingAccountDto.IsPostingAccount)" Width="9rem">
+                <Template Context="acc">
+                    <RadzenText Text="@(acc.IsPostingAccount ? "Yes" : "No")" TextStyle="TextStyle.Body2"/>
+                </Template>
+                <EditTemplate Context="acc">
+                    <RadzenCheckBox @bind-Value="acc.IsPostingAccount" Name="posting"/>
+                </EditTemplate>
+            </RadzenDataGridColumn>
+            <RadzenDataGridColumn TItem="AccountingAccountDto" Title="Active" Width="7rem"
+                                  Property="@nameof(AccountingAccountDto.IsActive)">
+                <Template Context="acc">
+                    <RadzenText Text="@(acc.IsActive ? "Yes" : "No")" TextStyle="TextStyle.Body2"/>
+                </Template>
+                <EditTemplate Context="acc">
+                    <RadzenCheckBox @bind-Value="acc.IsActive" Name="active"/>
+                </EditTemplate>
+            </RadzenDataGridColumn>
+            <RadzenDataGridColumn TItem="AccountingAccountDto" Title="Parent Account" Width="14rem">
+                <Template Context="acc">
+                    <RadzenText Text="@GetParentAccount(acc.ParentAccountId)" TextStyle="TextStyle.Body2"/>
+                </Template>
+                <EditTemplate Context="acc">
+                    <RadzenDropDown TValue="long?" @bind-Value="acc.ParentAccountId" Data="@(GetParentAccounts(acc))"
+                                    TextProperty="@nameof(LookupDto.Code)"
+                                    ValueProperty="@nameof(LookupDto.Id)"/>
+                    <RadzenCustomValidator Validator="@(() => ValidateParentAccount(acc))"
+                                           Text="Parent Account is not valid" Popup="true"/>
+                </EditTemplate>
+            </RadzenDataGridColumn>
+            <RadzenDataGridColumn TItem="AccountingAccountDto" Resizable="false" Sortable="false" Filterable="false"
+                                  Frozen="true" FrozenPosition="FrozenColumnPosition.Right" Width="7rem">
+                <Template Context="acc">
+                    <RadzenButton Icon="edit" ButtonStyle="ButtonStyle.Light" Variant="Variant.Flat"
+                                  Size="ButtonSize.Medium" class="rz-my-1 rz-ms-1" Disabled="@IsEditing"
+                                  Click="@(_ => EditItem(acc))" @onclick:stopPropagation="true"/>
+                    <RadzenButton Icon="delete" ButtonStyle="ButtonStyle.Danger" Variant="Variant.Flat"
+                                  Size="ButtonSize.Medium" Shade="Shade.Lighter" class="rz-my-1 rz-ms-1"
+                                  Disabled="@IsEditing" Click="@(_ => DeleteItem(acc))"
+                                  @onclick:stopPropagation="true"/>
+                </Template>
+                <EditTemplate Context="acc">
+                    <RadzenButton Icon="check" ButtonStyle="ButtonStyle.Success" Variant="Variant.Flat"
+                                  Size="ButtonSize.Medium" Click="@(_ => SaveItem(acc))" aria-label="Save"/>
+                    <RadzenButton Icon="close" ButtonStyle="ButtonStyle.Light" Variant="Variant.Flat"
+                                  Size="ButtonSize.Medium" class="rz-my-1 rz-ms-1"
+                                  Click="@(_ => CancelEdit(acc))" aria-label="Cancel"/>
+                </EditTemplate>
+            </RadzenDataGridColumn>
+        </Columns>
+    </AxiomDataGrid>
+</RadzenStack>
+
+@code {
+    protected override string CreateSuccessMessage => "Account created.";
+    protected override string UpdateSuccessMessage => "Account updated.";
+    protected override string DeleteSuccessMessage => "Account deleted.";
+    protected override string DeleteDialogTitle => "Delete account";
+
+    protected override Task<IEnumerable<AccountingAccountDto>> LoadItemsAsync(long companyId)
+    {
+        return AccountingAccountService.GetChartOfAccountsByCompany(companyId);
+    }
+
+    protected override AccountingAccountDto CreateNewItem(long companyId)
+    {
+        return new AccountingAccountDto
+        {
+            CompanyId = companyId,
+            IsActive = true
+        };
+    }
+
+    protected override Task<AccountingAccountDto?> CreateItemAsync(AccountingAccountDto item)
+    {
+        return AccountingAccountService.AddAsync(item);
+    }
+
+    protected override Task UpdateItemAsync(AccountingAccountDto item)
+    {
+        return AccountingAccountService.UpdateAsync(item);
+    }
+
+    protected override Task DeleteItemAsync(long id)
+    {
+        return AccountingAccountService.DeleteAsync(id);
+    }
+
+    protected override string GetDeleteConfirmationMessage(AccountingAccountDto item)
+    {
+        return $"Are you sure you want to delete account '{item.Name}'?";
+    }
+
+    protected override void RestoreOriginalValue(AccountingAccountDto target, AccountingAccountDto original)
+    {
+        target.CompanyId = original.CompanyId;
+        target.ParentAccountId = original.ParentAccountId;
+        target.Code = original.Code;
+        target.Name = original.Name;
+        target.AccountType = original.AccountType;
+        target.NormalBalance = original.NormalBalance;
+        target.IsPostingAccount = original.IsPostingAccount;
+        target.IsActive = original.IsActive;
+    }
+
+    protected override IEnumerable<AccountingAccountDto> SortItems(IEnumerable<AccountingAccountDto> items)
+    {
+        return items.OrderBy(account => account.Code);
+    }
+
+    private string GetParentAccount(long? parentAccountId)
+    {
+        if (parentAccountId == null)
+            return "";
+
+        return Items.FirstOrDefault(f => f.Id == parentAccountId)?
+            .Code ?? "";
+    }
+
+    private List<LookupDto> GetParentAccounts(AccountingAccountDto acc)
+    {
+        var parents = new List<LookupDto>
+        {
+            new() { Id = null, Code = "No Parent", Description = "No Parent" }
+        };
+        var excludedAccountIds = GetAccountAndDescendantIds(acc);
+
+        parents.AddRange(Items
+            .Where(candidate => IsParentAccountCandidate(candidate, acc, excludedAccountIds))
+            .Select(s => new LookupDto { Id = s.Id, Code = s.Code, Description = s.Name })
+            .ToList());
+
+        return parents;
+    }
+
+    private bool ValidateParentAccount(AccountingAccountDto acc)
+    {
+        if (string.IsNullOrWhiteSpace(acc.Code))
+            return false;
+
+        if (acc.Code.Length == 1)
+            return acc.ParentAccountId is null;
+
+        if (acc.ParentAccountId is null)
+            return false;
+
+        var parentAccount = Items.FirstOrDefault(account => account.Id == acc.ParentAccountId);
+        if (parentAccount is null)
+            return false;
+
+        return !GetAccountAndDescendantIds(acc).Contains(parentAccount.Id);
+    }
+
+    private bool ValidateAccountCode(AccountingAccountDto acc)
+    {
+        if (acc.Code.Length == 1 && acc.ParentAccountId is not null)
+            return false;
+
+        var parentAcc = GetParentAccount(acc.ParentAccountId);
+
+        return acc.Code.StartsWith(parentAcc, StringComparison.Ordinal);
+    }
+
+    private static bool IsParentAccountCandidate(
+        AccountingAccountDto candidate,
+        AccountingAccountDto account,
+        IReadOnlySet<long> excludedAccountIds)
+    {
+        return !ReferenceEquals(candidate, account)
+               && candidate.Id != 0
+               && !excludedAccountIds.Contains(candidate.Id)
+               && !string.IsNullOrWhiteSpace(account.Code)
+               && account.Code.StartsWith(candidate.Code, StringComparison.Ordinal);
+    }
+
+    private HashSet<long> GetAccountAndDescendantIds(AccountingAccountDto account)
+    {
+        var excludedAccountIds = new HashSet<long>();
+        if (account.Id == 0)
+            return excludedAccountIds;
+
+        var pendingAccountIds = new Queue<long>();
+        pendingAccountIds.Enqueue(account.Id);
+
+        while (pendingAccountIds.Count > 0)
+        {
+            var accountId = pendingAccountIds.Dequeue();
+            if (!excludedAccountIds.Add(accountId))
+                continue;
+
+            foreach (var childAccount in Items.Where(child => child.ParentAccountId == accountId))
+            {
+                pendingAccountIds.Enqueue(childAccount.Id);
+            }
+        }
+
+        return excludedAccountIds;
+    }
+
+}

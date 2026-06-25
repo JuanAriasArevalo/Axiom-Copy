@@ -1,0 +1,217 @@
+:root {
+    --axiom-primary: #155EEF;
+    --axiom-primary-dark: #0F172A;
+    --axiom-accent: #06B6D4;
+    --axiom-background: #F8FAFC;
+    --axiom-surface: #FFFFFF;
+    --axiom-border: #E2E8F0;
+    --axiom-muted: #64748B;
+    --axiom-radius: 12px;
+    --axiom-shadow: 0 12px 30px rgba(15, 23, 42, .10);
+}
+
+.axiom-layout {
+    min-height: 100vh;
+    background: var(--axiom-background);
+    color: var(--axiom-primary-dark);
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
+}
+
+/* Header */
+
+.axiom-header {
+    background: var(--axiom-surface);
+    border-bottom: 1px solid var(--axiom-border);
+    box-shadow: 0 4px 18px rgba(15, 23, 42, .04);
+}
+
+.axiom-header-content {
+    height: 64px;
+    padding: 0 1.25rem;
+}
+
+.axiom-menu-button,
+.axiom-header-action {
+    color: var(--axiom-primary-dark);
+    border-radius: 10px;
+}
+
+.axiom-menu-button:hover,
+.axiom-header-action:hover {
+    background: rgba(21, 94, 239, .08);
+    color: var(--axiom-primary);
+}
+
+.axiom-header-logo {
+    width: 38px;
+    height: 38px;
+    object-fit: contain;
+}
+
+.axiom-brand-title {
+    margin: 0;
+    font-weight: 800;
+    letter-spacing: .14em;
+    color: var(--axiom-primary-dark);
+    line-height: 1;
+}
+
+.axiom-brand-motto {
+    margin: 0;
+    color: var(--axiom-accent);
+    font-size: .78rem;
+    font-weight: 600;
+    line-height: 1.1;
+}
+
+.axiom-user-name {
+    font-weight: 600;
+    color: var(--axiom-primary-dark);
+}
+
+/* Sidebar */
+
+.axiom-sidebar {
+    background:
+        radial-gradient(circle at 30% 0%, rgba(6, 182, 212, .28), transparent 32%),
+        linear-gradient(180deg, var(--axiom-primary-dark), #071022);
+    border-right: 0;
+    color: white;
+    box-shadow: 8px 0 24px rgba(15, 23, 42, .12);
+}
+
+.axiom-sidebar-inner {
+    padding: 1rem .75rem;
+}
+
+.axiom-sidebar-brand {
+    min-height: 56px;
+    padding: .5rem .6rem 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, .12);
+}
+
+.axiom-sidebar-logo {
+    width: 42px;
+    height: 42px;
+    object-fit: contain;
+}
+
+.axiom-sidebar-title {
+    margin: 0;
+    color: white;
+    font-size: 1.1rem;
+    font-weight: 800;
+    letter-spacing: .14em;
+    line-height: 1;
+}
+
+.axiom-sidebar-subtitle {
+    margin: 0;
+    color: var(--axiom-accent);
+    font-size: .78rem;
+    font-weight: 600;
+}
+
+/* Radzen menu overrides */
+
+.axiom-menu,
+.axiom-menu .rz-navigation-menu,
+.axiom-menu .rz-panel-menu {
+    background: transparent !important;
+    color: white !important;
+    border: 0 !important;
+}
+
+.axiom-menu .rz-navigation-item,
+.axiom-menu .rz-navigation-item-content,
+.axiom-menu .rz-panel-menu .rz-navigation-menu {
+    background: transparent !important;
+}
+
+.axiom-menu .rz-navigation-item-wrapper,
+.axiom-menu .rz-panel-menu .rz-navigation-item-wrapper,
+.axiom-menu .rz-navigation-item-link {
+    background: transparent !important;
+    border-radius: 10px;
+    margin: .15rem 0;
+    color: rgba(255, 255, 255, .82) !important;
+}
+
+.axiom-menu .rz-navigation-item-wrapper:hover,
+.axiom-menu .rz-navigation-item-link:hover {
+    background: rgba(255, 255, 255, .10);
+    color: white !important;
+}
+
+.axiom-menu .rz-navigation-item-active > .rz-navigation-item-wrapper,
+.axiom-menu .rz-navigation-item-wrapper-active,
+.axiom-menu .rz-navigation-item-active > .rz-navigation-item-link {
+    background: linear-gradient(135deg, var(--axiom-primary), var(--axiom-accent));
+    color: white !important;
+    box-shadow: 0 10px 20px rgba(21, 94, 239, .28);
+}
+
+.axiom-menu .rz-navigation-item-icon,
+.axiom-menu .rz-navigation-item-text,
+.axiom-menu .rz-navigation-item-link .rz-navigation-item-icon,
+.axiom-menu .rz-navigation-item-link .rz-navigation-item-text {
+    color: inherit !important;
+}
+
+.axiom-menu .rz-navigation-item-text {
+    font-weight: 600;
+}
+
+/* Body */
+
+.axiom-body {
+    background: var(--axiom-background);
+}
+
+.axiom-main {
+    padding: 1.5rem;
+}
+
+.axiom-page-card {
+    background: var(--axiom-surface);
+    border: 1px solid var(--axiom-border);
+    border-radius: var(--axiom-radius);
+    box-shadow: var(--axiom-shadow);
+    padding: 1.25rem;
+}
+
+.axiom-page-title {
+    margin: 0 0 .25rem;
+    font-size: 1.5rem;
+    font-weight: 800;
+    letter-spacing: -.025em;
+    color: var(--axiom-primary-dark);
+}
+
+.axiom-page-subtitle {
+    margin: 0;
+    color: var(--axiom-muted);
+}
+
+/* Footer */
+
+.axiom-footer {
+    background: var(--axiom-surface);
+    border-top: 1px solid var(--axiom-border);
+    color: var(--axiom-muted);
+    font-size: .82rem;
+    padding: .7rem 1.25rem;
+}
+
+/* Mobile */
+
+@media (max-width: 768px) {
+    .axiom-brand-motto,
+    .axiom-user-name {
+        display: none;
+    }
+
+    .axiom-main {
+        padding: 1rem;
+    }
+}

@@ -1,0 +1,220 @@
+@page "/Account/ExternalLogin"
+
+@using Axiom.Database.Data
+@using Axiom.Database.Entities
+@using Microsoft.AspNetCore.Identity
+@using Microsoft.EntityFrameworkCore
+@using Axiom.Identity.Authorization
+@using System.Security.Claims
+
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+@inject AxiomDbContext DbContext
+@inject ILogger<ExternalLogin> Logger
+@inject NavigationManager NavigationManager
+
+@code {
+    [SupplyParameterFromQuery]
+    public string? Action { get; set; }
+
+    [SupplyParameterFromQuery]
+    public string? ReturnUrl { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (Action == "Callback")
+        {
+            await HandleCallback();
+        }
+        else
+        {
+            NavigationManager.NavigateTo("Account/Login");
+        }
+    }
+
+    private async Task HandleCallback()
+    {
+        var returnUrl = SafeReturnUrl(ReturnUrl);
+        var info = await SignInManager.GetExternalLoginInfoAsync();
+        if (info == null)
+        {
+            RedirectToLogin(returnUrl);
+            return;
+        }
+
+        var result = await SignInManager.ExternalLoginSignInAsync(info.LoginProvider, info.ProviderKey, isPersistent: false, bypassTwoFactor: true);
+        if (result.Succeeded)
+        {
+            var existingUser = await UserManager.FindByLoginAsync(info.LoginProvider, info.ProviderKey);
+            if (existingUser is not null)
+            {
+                await UpdateExternalProfileAsync(existingUser, info);
+                await EnsureGuestDemoCompanyAccessAsync(existingUser);
+            }
+
+            Logger.LogInformation("{Name} logged in with {LoginProvider} provider.", info.Principal.Identity?.Name, info.LoginProvider);
+            NavigationManager.NavigateTo(returnUrl);
+            return;
+        }
+
+        if (result.IsLockedOut)
+        {
+            NavigationManager.NavigateTo("Account/Lockout");
+            return;
+        }
+
+        var email = info.Principal.FindFirstValue(ClaimTypes.Email);
+        if (string.IsNullOrEmpty(email))
+        {
+            RedirectToLogin(returnUrl);
+            return;
+        }
+
+        var user = await UserManager.FindByEmailAsync(email);
+        if (user == null)
+        {
+            user = new ApplicationUser
+            {
+                UserName = email,
+                Email = email,
+                EmailConfirmed = true,
+                FullName = info.Principal.Identity?.Name ?? email,
+                DefaultCompanyId = Axiom.Shared.Authorization.AccessDefaults.DemoCompanyId,
+                ProfilePictureUrl = GetProfilePictureUrl(info.Principal)
+            };
+            var createResult = await UserManager.CreateAsync(user);
+            if (!createResult.Succeeded)
+            {
+                RedirectToLogin(returnUrl);
+                return;
+            }
+
+            await UserManager.AddToRoleAsync(user, RoleNames.Guest);
+            await UserManager.AddLoginAsync(user, info);
+            await EnsureGuestDemoCompanyAccessAsync(user);
+        }
+        else
+        {
+            var userChanged = false;
+            if (!user.EmailConfirmed)
+            {
+                user.EmailConfirmed = true;
+                userChanged = true;
+            }
+
+            userChanged |= ApplyExternalProfile(user, info);
+
+            if (userChanged)
+            {
+                await UserManager.UpdateAsync(user);
+            }
+
+            var logins = await UserManager.GetLoginsAsync(user);
+            if (!logins.Any(l => l.LoginProvider == info.LoginProvider && l.ProviderKey == info.ProviderKey))
+            {
+                await UserManager.AddLoginAsync(user, info);
+            }
+
+            await EnsureGuestDemoCompanyAccessAsync(user);
+        }
+
+        await SignInManager.SignInAsync(user, isPersistent: false);
+        NavigationManager.NavigateTo(returnUrl);
+    }
+
+    private async Task UpdateExternalProfileAsync(ApplicationUser user, ExternalLoginInfo info)
+    {
+        if (!ApplyExternalProfile(user, info))
+        {
+            return;
+        }
+
+        var result = await UserManager.UpdateAsync(user);
+        if (!result.Succeeded)
+        {
+            Logger.LogWarning(
+                "Unable to update profile picture for user {UserId} from {LoginProvider}.",
+                user.Id,
+                info.LoginProvider);
+        }
+    }
+
+    private static bool ApplyExternalProfile(ApplicationUser user, ExternalLoginInfo info)
+    {
+        var profilePictureUrl = GetProfilePictureUrl(info.Principal);
+        if (string.IsNullOrWhiteSpace(profilePictureUrl)
+            || string.Equals(user.ProfilePictureUrl, profilePictureUrl, StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        user.ProfilePictureUrl = profilePictureUrl;
+        return true;
+    }
+
+    private static string? GetProfilePictureUrl(ClaimsPrincipal principal)
+    {
+        var value = principal.FindFirstValue("picture")
+                    ?? principal.FindFirstValue("urn:google:picture")
+                    ?? principal.FindFirstValue("urn:microsoft:picture");
+
+        if (!Uri.TryCreate(value, UriKind.Absolute, out var uri)
+            || (uri.Scheme != Uri.UriSchemeHttps && uri.Scheme != Uri.UriSchemeHttp))
+        {
+            return null;
+        }
+
+        return uri.AbsoluteUri;
+    }
+
+    private async Task EnsureGuestDemoCompanyAccessAsync(ApplicationUser user)
+    {
+        if (!await UserManager.IsInRoleAsync(user, RoleNames.Guest))
+        {
+            return;
+        }
+
+        var demoCompanyId = Axiom.Shared.Authorization.AccessDefaults.DemoCompanyId;
+        if (user.DefaultCompanyId != demoCompanyId)
+        {
+            user.DefaultCompanyId = demoCompanyId;
+            var updateResult = await UserManager.UpdateAsync(user);
+            if (!updateResult.Succeeded)
+            {
+                Logger.LogWarning("Unable to update default company for guest user {UserId}.", user.Id);
+                return;
+            }
+        }
+
+        var exists = await DbContext.UserCompanyRoles.AnyAsync(role =>
+            role.UserId == user.Id
+            && role.CompanyId == demoCompanyId
+            && role.RoleName == Axiom.Shared.Authorization.CompanyRoleNames.Guest);
+
+        if (exists)
+        {
+            return;
+        }
+
+        DbContext.UserCompanyRoles.Add(new UserCompanyRole
+        {
+            UserId = user.Id,
+            CompanyId = demoCompanyId,
+            RoleName = Axiom.Shared.Authorization.CompanyRoleNames.Guest
+        });
+
+        await DbContext.SaveChangesAsync();
+    }
+
+    private void RedirectToLogin(string returnUrl)
+    {
+        NavigationManager.NavigateTo($"Account/Login?ReturnUrl={Uri.EscapeDataString(returnUrl)}");
+    }
+
+    private static string SafeReturnUrl(string? returnUrl)
+    {
+        if (string.IsNullOrEmpty(returnUrl)) return "/";
+        if (returnUrl.StartsWith('/') && !returnUrl.StartsWith("//")) return returnUrl;
+        return "/";
+    }
+}

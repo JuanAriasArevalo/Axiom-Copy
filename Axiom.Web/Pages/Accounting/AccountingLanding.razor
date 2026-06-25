@@ -1,0 +1,30 @@
+@page "/Accounting"
+
+@inject NavigationManager Navigation
+
+<PageTitle>Accounting Control Panel</PageTitle>
+
+<RadzenStack Orientation="Orientation.Horizontal" Gap="1rem">
+    <ModuleOptionButton Title="General Ledger" Icon="/images/general-ledger.svg" OnClick="@GeneralLedger"/>
+    <ModuleOptionButton Title="Chart of Accounts" Icon="/images/chart-of-accounts.svg" OnClick="@ChartOfAccounts"/>
+    <ModuleOptionButton Title="Accounting Periods" Icon="/images/accounting-periods.svg" OnClick="@AccountingPeriods"/>
+</RadzenStack>
+
+@code {
+
+    private void GeneralLedger()
+    {
+        Navigation.NavigateTo("Accounting/GeneralLedger");
+    }
+
+    private void ChartOfAccounts()
+    {
+        Navigation.NavigateTo("Accounting/AccountsCatalog");
+    }
+
+    private void AccountingPeriods()
+    {
+        Navigation.NavigateTo("Accounting/Periods");
+    }
+
+}

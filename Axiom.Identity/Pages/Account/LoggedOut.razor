@@ -1,0 +1,55 @@
+@page "/Account/LoggedOut"
+@using Duende.IdentityServer.Services
+@inject IIdentityServerInteractionService Interaction
+
+<PageTitle>Logged out</PageTitle>
+
+<div class="container mt-5 text-center">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    <h3 class="mb-0">Logged out</h3>
+                </div>
+                <div class="card-body">
+                    <p class="lead">You are now logged out.</p>
+
+                    @if (postLogoutRedirectUri != null)
+                    {
+                        <div class="mt-3">
+                            Click <a href="@postLogoutRedirectUri">here</a> to return to the
+                            <strong>@clientName</strong> application.
+                        </div>
+                    }
+
+                    @if (signoutIframeUrl != null)
+                    {
+                        <iframe style="display:none" src="@signoutIframeUrl"></iframe>
+                    }
+                </div>
+                <div class="card-footer">
+                    <a href="/" class="btn btn-primary">Return to Home</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    [SupplyParameterFromQuery]
+    public string? LogoutId { get; set; }
+
+    private string? postLogoutRedirectUri;
+    private string? clientName;
+    private string? signoutIframeUrl;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var logout = await Interaction.GetLogoutContextAsync(LogoutId);
+
+        postLogoutRedirectUri = logout?.PostLogoutRedirectUri;
+        clientName = logout?.ClientName ?? logout?.ClientId;
+        signoutIframeUrl = logout?.SignOutIFrameUrl;
+    }
+}

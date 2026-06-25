@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title desc">
+  <title>Account Period Balances</title>
+  <desc>Period balance grid with totals</desc>
+  <defs>
+    <linearGradient id="g" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#2563EB"/>
+      <stop offset="1" stop-color="#0F172A"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="6" width="52" height="52" rx="14" fill="url(#g)"/>
+  <rect x="16" y="17" width="32" height="30" rx="5" fill="#FFFFFF"/>
+  <path d="M16 27h32M27 17v30M38 17v30" stroke="#2563EB" stroke-width="2.5"/>
+  <path d="M21 23h4M31 23h4M42 23h3M21 34h4M31 34h4M42 34h3" stroke="#0F172A" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+  <rect x="22" y="40" width="20" height="4" rx="2" fill="#FACC15"/>
+</svg>

@@ -1,0 +1,80 @@
+:root {
+  --axiom-primary: #155EEF;
+  --axiom-primary-dark: #0F172A;
+  --axiom-accent: #06B6D4;
+  --axiom-background: #F8FAFC;
+  --axiom-surface: #FFFFFF;
+  --axiom-success: #10B981;
+  --axiom-warning: #F59E0B;
+  --axiom-danger: #EF4444;
+  --axiom-muted: #64748B;
+  --axiom-border: #E2E8F0;
+  --axiom-radius: 12px;
+  --axiom-shadow: 0 12px 30px rgba(15, 23, 42, .10);
+}
+
+body {
+  background: var(--axiom-background);
+  color: var(--axiom-primary-dark);
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+}
+
+.rz-button.rz-primary,
+.axiom-btn-primary {
+  background: var(--axiom-primary);
+  border-color: var(--axiom-primary);
+  color: white;
+  border-radius: var(--axiom-radius);
+}
+
+.rz-sidebar,
+.axiom-sidebar {
+  background: linear-gradient(180deg, var(--axiom-primary-dark), #071022);
+  color: white;
+}
+
+.rz-panel,
+.rz-card,
+.axiom-card {
+  border: 1px solid var(--axiom-border);
+  border-radius: var(--axiom-radius);
+  box-shadow: var(--axiom-shadow);
+  background: var(--axiom-surface);
+}
+
+.axiom-brand-gradient {
+  background: linear-gradient(135deg, var(--axiom-primary), var(--axiom-accent));
+}
+
+.axiom-page-title {
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: var(--axiom-primary-dark);
+}
+
+.axiom-muted {
+  color: var(--axiom-muted);
+}
+
+.axiom-login-shell {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(320px, 42%) 1fr;
+  background: var(--axiom-background);
+}
+
+.axiom-login-brand {
+  padding: 4rem;
+  background: radial-gradient(circle at 20% 10%, rgba(6,182,212,.35), transparent 30%),
+              linear-gradient(180deg, var(--axiom-primary-dark), #071022);
+  color: white;
+}
+
+.axiom-login-card {
+  width: min(440px, 92vw);
+  margin: auto;
+  padding: 2rem;
+  background: white;
+  border-radius: 18px;
+  box-shadow: var(--axiom-shadow);
+}

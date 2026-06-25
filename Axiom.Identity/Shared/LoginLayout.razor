@@ -1,0 +1,29 @@
+@inherits LayoutComponentBase
+
+<RadzenLayout>
+    <RadzenHeader>
+        <div class="d-flex align-items-center justify-content-between px-3" style="height:64px;">
+            <div class="d-flex align-items-center gap-2">
+                <div>
+                    <h1 class="ax-page-title">Axiom</h1>
+                    <div class="ax-page-subtitle">Unified Data, Smarter Business</div>
+                </div>
+            </div>
+        </div>
+    </RadzenHeader>
+
+    <RadzenBody>
+        <main class="p-4">
+            @Body
+        </main>
+    </RadzenBody>
+</RadzenLayout>
+
+@code {
+    private bool _sidebarExpanded = true;
+
+    private void ToggleSidebar()
+    {
+        _sidebarExpanded = !_sidebarExpanded;
+    }
+}

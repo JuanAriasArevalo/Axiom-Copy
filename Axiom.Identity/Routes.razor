@@ -1,0 +1,40 @@
+@using Axiom.Identity.Pages.Account
+
+<CascadingAuthenticationState>
+    <Router AppAssembly="@typeof(App).Assembly" NotFoundPage="@typeof(NotFoundPage)">
+        <Found Context="routeData">
+            @if (IsLoginFlowRoute(routeData.PageType))
+            {
+                <RouteView RouteData="@routeData" DefaultLayout="@typeof(LoginLayout)" />
+            }
+            else
+            {
+                <AuthorizeView>
+                    <Authorized Context="authenticationState">
+                        <AuthorizeRouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)">
+                            <NotAuthorized Context="routeAuthorizationState">
+                                <p role="alert">You are not authorized to access this resource.</p>
+                            </NotAuthorized>
+                        </AuthorizeRouteView>
+                        <FocusOnNavigate RouteData="@routeData" Selector="h1" />
+                    </Authorized>
+                    <NotAuthorized Context="authenticationState">
+                        <RedirectToLogin />
+                    </NotAuthorized>
+                </AuthorizeView>
+            }
+        </Found>
+    </Router>
+</CascadingAuthenticationState>
+
+@code {
+    private static bool IsLoginFlowRoute(Type pageType)
+    {
+        return pageType == typeof(Login)
+            || pageType == typeof(Register)
+            || pageType == typeof(ExternalLogin)
+            || pageType == typeof(ConfirmEmail)
+            || pageType == typeof(Lockout)
+            || pageType == typeof(LoggedOut);
+    }
+}

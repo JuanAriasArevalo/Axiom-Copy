@@ -1,0 +1,43 @@
+@page "/dashboard"
+
+<PageTitle>Axiom Dashboard</PageTitle>
+
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+        <h1 class="ax-page-title">Dashboard</h1>
+        <div class="ax-page-subtitle">Unified Data, Smarter Business</div>
+    </div>
+
+    <RadzenButton Text="New Document" Icon="add" ButtonStyle="ButtonStyle.Primary" />
+</div>
+
+<div class="row g-3">
+    <div class="col-md-3">
+        <RadzenCard class="ax-card">
+            <h3>Receivables</h3>
+            <strong>$42,850</strong>
+            <p class="ax-page-subtitle">Open customer balances</p>
+        </RadzenCard>
+    </div>
+    <div class="col-md-3">
+        <RadzenCard class="ax-card">
+            <h3>Payables</h3>
+            <strong>$18,240</strong>
+            <p class="ax-page-subtitle">Pending vendor payments</p>
+        </RadzenCard>
+    </div>
+    <div class="col-md-3">
+        <RadzenCard class="ax-card">
+            <h3>Inventory</h3>
+            <strong>1,284</strong>
+            <p class="ax-page-subtitle">Items currently tracked</p>
+        </RadzenCard>
+    </div>
+    <div class="col-md-3">
+        <RadzenCard class="ax-card">
+            <h3>Banking</h3>
+            <strong>3</strong>
+            <p class="ax-page-subtitle">Accounts reconciled</p>
+        </RadzenCard>
+    </div>
+</div>

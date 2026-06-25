@@ -1,0 +1,55 @@
+@page "/not-found"
+@inject NavigationManager Nav
+
+<PageTitle>Page Not Found | Axiom</PageTitle>
+
+<div class="ax-notfound-container">
+    <RadzenCard class="ax-notfound-card">
+
+        <!-- Icon / Visual -->
+        <div class="ax-notfound-icon">
+            <RadzenIcon Icon="error_outline" Style="font-size:72px;" />
+        </div>
+
+        <!-- Title -->
+        <h1 class="ax-notfound-title">404</h1>
+        <h2 class="ax-notfound-subtitle">Page Not Found</h2>
+
+        <!-- Description -->
+        <p class="ax-notfound-description">
+            The page you're looking for doesn't exist or may have been moved.
+            Axiom keeps your data consistent — but this route isn't part of the system.
+        </p>
+
+        <!-- Actions -->
+        <div class="ax-notfound-actions">
+            <RadzenButton Text="Go to Dashboard"
+                          Icon="dashboard"
+                          ButtonStyle="ButtonStyle.Primary"
+                          Click="@(() => Nav.NavigateTo("/"))" />
+
+            <RadzenButton Text="Go Back"
+                          Icon="arrow_back"
+                          ButtonStyle="ButtonStyle.Secondary"
+                          Click="@GoBack" />
+        </div>
+
+        <!-- Optional helpful links -->
+        <div class="ax-notfound-links">
+            <span>Or try:</span>
+            <RadzenLink Path="/accounting">Accounting</RadzenLink>
+            <RadzenLink Path="/accounts-receivable">Receivables</RadzenLink>
+            <RadzenLink Path="/inventory">Inventory</RadzenLink>
+        </div>
+
+    </RadzenCard>
+</div>
+
+@code {
+    private void GoBack()
+    {
+        Nav.NavigateTo("/");
+        // If you want true browser back:
+        // JSRuntime.InvokeVoidAsync("history.back");
+    }
+}

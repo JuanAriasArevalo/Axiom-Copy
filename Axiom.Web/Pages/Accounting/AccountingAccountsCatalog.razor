@@ -1,0 +1,13 @@
+@page "/AccountingAccountsCatalog"
+
+@inject IAccountingAccountDataService AccountingAccountService
+
+@code {
+    private List<AccountingAccountDto> _accounts = [];
+    
+    protected override async Task OnInitializedAsync()
+    {
+        _accounts = (await AccountingAccountService.GetAllAsync()).ToList();
+    }
+    
+}

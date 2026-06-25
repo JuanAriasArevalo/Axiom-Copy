@@ -1,0 +1,40 @@
+<CascadingAuthenticationState>
+    <Router AppAssembly="@typeof(App).Assembly" NotFoundPage="@typeof(NotFoundPage)">
+        <Found Context="routeData">
+            @if (IsAuthenticationRoute(routeData.PageType))
+            {
+                <RouteView RouteData="@routeData" DefaultLayout="@typeof(EmptyLayout)" />
+            }
+            else
+            {
+                <AuthorizeView>
+                    <Authorized Context="authenticationState">
+                        <AuthorizeRouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)">
+                            <NotAuthorized Context="routeAuthorizationState">
+                                <p role="alert">You are not authorized to access this resource.</p>
+                            </NotAuthorized>
+                        </AuthorizeRouteView>
+                        <FocusOnNavigate RouteData="@routeData" Selector="h1" />
+                    </Authorized>
+                    <Authorizing>
+                        <LayoutView Layout="@typeof(EmptyLayout)">
+                            <Loading />
+                        </LayoutView>
+                    </Authorizing>
+                    <NotAuthorized Context="authenticationState">
+                        <LayoutView Layout="@typeof(EmptyLayout)">
+                            <Landing />
+                        </LayoutView>
+                    </NotAuthorized>
+                </AuthorizeView>
+            }
+        </Found>
+    </Router>
+</CascadingAuthenticationState>
+
+@code {
+    private static bool IsAuthenticationRoute(Type pageType)
+    {
+        return pageType == typeof(Authentication);
+    }
+}

@@ -1,0 +1,16 @@
+<Solution>
+  <Folder Name="/Backend/">
+    <Project Path="Axiom.Api/Axiom.Api.csproj" />
+    <Project Path="Axiom.Database/Axiom.Database.csproj" />
+    <Project Path="Axiom.Identity/Axiom.Identity.csproj" />
+    <Project Path="Axiom.Repository/Axiom.Repository.csproj" />
+  </Folder>
+  <Folder Name="/Frontend/">
+    <Project Path="Axiom.App/Axiom.App.csproj" />
+    <Project Path="Axiom.DataServices/Axiom.DataServices.csproj" />
+    <Project Path="Axiom.Web/Axiom.Web.csproj" />
+  </Folder>
+  <Folder Name="/Shared/">
+    <Project Path="Axiom.Shared/Axiom.Shared.csproj" />
+  </Folder>
+</Solution>

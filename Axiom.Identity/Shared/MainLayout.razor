@@ -1,0 +1,111 @@
+@inherits LayoutComponentBase
+@inject NavigationManager NavigationManager
+
+<RadzenLayout class="axiom-layout">
+    <RadzenHeader class="axiom-header">
+        <RadzenStack Orientation="Orientation.Horizontal"
+                     AlignItems="AlignItems.Center"
+                     JustifyContent="JustifyContent.SpaceBetween"
+                     Gap="1rem"
+                     class="axiom-header-content">
+
+            <RadzenStack Orientation="Orientation.Horizontal"
+                         AlignItems="AlignItems.Center"
+                         Gap="0.75rem">
+                <RadzenButton Icon="menu"
+                              ButtonStyle="ButtonStyle.Light"
+                              Variant="Variant.Flat"
+                              Size="ButtonSize.Medium"
+                              Click="@ToggleSidebar"
+                              class="axiom-menu-button" />
+
+                <img src="branding/logo/svg/axiom-symbol.svg"
+                     alt="AXIOM"
+                     class="axiom-header-logo" />
+
+                <RadzenStack Gap="0">
+                    <RadzenText Text="AXIOM" TextStyle="TextStyle.H6" class="axiom-brand-title" />
+                    <RadzenText Text="Unified Data, Smarter Business" class="axiom-brand-motto" />
+                </RadzenStack>
+            </RadzenStack>
+
+            <RadzenStack Orientation="Orientation.Horizontal"
+                         AlignItems="AlignItems.Center"
+                         Gap="0.5rem">
+                <RadzenButton Icon="notifications"
+                              ButtonStyle="ButtonStyle.Light"
+                              Variant="Variant.Flat"
+                              class="axiom-header-action" />
+
+                <RadzenProfileMenu class="axiom-profile-menu">
+                    <Template>
+                        <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" Gap="0.5rem">
+                            <RadzenGravatar Email="user@axiom.local" Size="32" />
+                            <RadzenText Text="Administrator" class="axiom-user-name" />
+                        </RadzenStack>
+                    </Template>
+                    <ChildContent>
+                        <RadzenProfileMenuItem Text="Profile" Icon="person" Path="/profile" />
+                        <RadzenProfileMenuItem Text="Settings" Icon="settings" Path="/settings" />
+                        <RadzenProfileMenuItem Text="Sign out" Icon="logout" Path="/logout" />
+                    </ChildContent>
+                </RadzenProfileMenu>
+            </RadzenStack>
+        </RadzenStack>
+    </RadzenHeader>
+
+    <RadzenSidebar @bind-Expanded="@_sidebarExpanded" class="axiom-sidebar">
+        <RadzenStack Gap="1rem" class="axiom-sidebar-inner">
+            <RadzenStack Orientation="Orientation.Horizontal"
+                         AlignItems="AlignItems.Center"
+                         Gap="0.75rem"
+                         class="axiom-sidebar-brand">
+                <img src="branding/logo/svg/axiom-symbol.svg"
+                     alt="AXIOM"
+                     class="axiom-sidebar-logo" />
+
+                @if (_sidebarExpanded)
+                {
+                    <RadzenStack Gap="0">
+                        <RadzenText Text="AXIOM" class="axiom-sidebar-title" />
+                        <RadzenText Text="ERP Platform" class="axiom-sidebar-subtitle" />
+                    </RadzenStack>
+                }
+            </RadzenStack>
+
+            <RadzenPanelMenu class="axiom-menu">
+                <RadzenPanelMenuItem Text="Dashboard" Icon="dashboard" Path="/" />
+                <RadzenPanelMenuItem Text="Accounting" Icon="account_balance" Path="/accounting" />
+                <RadzenPanelMenuItem Text="Inventory" Icon="inventory_2" Path="/inventory" />
+                <RadzenPanelMenuItem Text="Sales" Icon="shopping_cart" Path="/sales" />
+                <RadzenPanelMenuItem Text="Purchasing" Icon="receipt_long" Path="/purchasing" />
+                <RadzenPanelMenuItem Text="CRM" Icon="groups" Path="/crm" />
+                <RadzenPanelMenuItem Text="Reports" Icon="bar_chart" Path="/reports" />
+                <RadzenPanelMenuItem Text="Administration" Icon="admin_panel_settings">
+                    <RadzenPanelMenuItem Text="Users" Icon="person" Path="/admin/users" />
+                    <RadzenPanelMenuItem Text="Roles" Icon="security" Path="/admin/roles" />
+                    <RadzenPanelMenuItem Text="Settings" Icon="settings" Path="/admin/settings" />
+                </RadzenPanelMenuItem>
+            </RadzenPanelMenu>
+        </RadzenStack>
+    </RadzenSidebar>
+
+    <RadzenBody class="axiom-body">
+        <main class="axiom-main">
+            @Body
+        </main>
+    </RadzenBody>
+
+    <RadzenFooter class="axiom-footer">
+        <RadzenText Text="@($"© {DateTime.Now.Year} AXIOM — Unified Data, Smarter Business")" />
+    </RadzenFooter>
+</RadzenLayout>
+
+@code {
+    private bool _sidebarExpanded = true;
+
+    private void ToggleSidebar()
+    {
+        _sidebarExpanded = !_sidebarExpanded;
+    }
+}

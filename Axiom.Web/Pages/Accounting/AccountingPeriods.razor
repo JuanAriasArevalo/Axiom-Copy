@@ -1,0 +1,239 @@
+@page "/Accounting/Periods"
+
+@attribute [Authorize]
+@inherits CompanyScopedEditableGridComponent<AccountingPeriodsDto>
+
+@inject IAccountingPeriodDataService PeriodsService
+
+<PageTitle>Accounting Periods</PageTitle>
+
+<RadzenStack>
+    <RadzenRow AlignItems="AlignItems.Center">
+        <RadzenColumn>
+            <RadzenText Text="Accounting Periods" TextStyle="TextStyle.DisplayH5" class="m-0"/>
+        </RadzenColumn>
+        <RadzenColumn Size="12" SizeMD="4" class="rz-text-align-end">
+            <RadzenButton Icon="refresh" Text="Refresh" ButtonStyle="ButtonStyle.Primary"
+                          Disabled="@(IsLoading && !IsEditing)" Click="@RefreshAsync" Variant="Variant.Text"/>
+        </RadzenColumn>
+    </RadzenRow>
+    <AxiomDataGrid TItem="AccountingPeriodsDto" Data="@Items" Count="@Items.Count" IsLoading="@IsLoading"
+                   KeyProperty="Id" @ref="@Grid" RowCreate="@OnCreateRow" RowUpdate="@OnUpdateRow">
+        <HeaderTemplate>
+            <RadzenButton Icon="add_circle" Text="New Period" Click="@AddItem" Variant="Variant.Text"
+                          ButtonStyle="ButtonStyle.Success" Disabled="@IsEditing"/>
+        </HeaderTemplate>
+        <Columns>
+            <RadzenDataGridColumn TItem="AccountingPeriodsDto" Title="Fiscal Year"
+                                  Property="@nameof(AccountingPeriodsDto.FiscalYear)" Width="10rem">
+                <Template Context="period">
+                    <RadzenText Text="@period.FiscalYear.ToString()" TextStyle="TextStyle.Body2"/>
+                </Template>
+                <EditTemplate Context="period">
+                    <RadzenNumeric TValue="int" @bind-Value="@period.FiscalYear" Name="fiscalYear" ShowUpDown="false"/>
+                    <RadzenRequiredValidator Text="Fiscal year is required" Component="fiscalYear" Popup="true"/>
+                </EditTemplate>
+            </RadzenDataGridColumn>
+            <RadzenDataGridColumn TItem="AccountingPeriodsDto" Title="Number"
+                                  Property="@nameof(AccountingPeriodsDto.PeriodName)" Width="8rem">
+                <Template Context="period">
+                    <RadzenText Text="@period.PeriodNumber.ToString()" TextStyle="TextStyle.Body2"/>
+                </Template>
+                <EditTemplate Context="period">
+                    <RadzenNumeric TValue="int" @bind-Value="@period.PeriodNumber" Name="periodNumber"
+                                   ShowUpDown="false"/>
+                    <RadzenRequiredValidator Text="Period number is required" Component="periodNumber" Popup="true"/>
+                </EditTemplate>
+            </RadzenDataGridColumn>
+            <RadzenDataGridColumn TItem="AccountingPeriodsDto" Title="Start"
+                                  Property="@nameof(AccountingPeriodsDto.StartDate)" Width="8rem">
+                <Template Context="period">
+                    <RadzenText Text="@period.StartDate.ToString("MM-dd-yyyy")" TextStyle="TextStyle.Body2"/>
+                </Template>
+                <EditTemplate Context="period">
+                    <RadzenDatePicker TValue="DateOnly" @bind-Value="@period.StartDate" Name="startDate"
+                                      Format="MM-dd-yyyy"/>
+                    <RadzenRequiredValidator Text="Start date is required" Component="startDate" Popup="true"/>
+                </EditTemplate>
+            </RadzenDataGridColumn>
+            <RadzenDataGridColumn TItem="AccountingPeriodsDto" Title="End"
+                                  Property="@nameof(AccountingPeriodsDto.EndDate)" Width="8rem">
+                <Template Context="period">
+                    <RadzenText Text="@period.EndDate.ToString("MM-dd-yyyy")" TextStyle="TextStyle.Body2"/>
+                </Template>
+                <EditTemplate Context="period">
+                    <RadzenDatePicker TValue="DateOnly" @bind-Value="@period.EndDate" Name="endDate"
+                                      Format="MM-dd-yyyy"/>
+                    <RadzenRequiredValidator Text="End date is required" Component="endDate" Popup="true"/>
+                </EditTemplate>
+            </RadzenDataGridColumn>
+            <RadzenDataGridColumn TItem="AccountingPeriodsDto" Title="Name">
+                <Template Context="period">
+                    <RadzenText Text="@period.PeriodName" TextStyle="TextStyle.Body2"/>
+                </Template>
+                <EditTemplate Context="period">
+                    <RadzenTextBox @bind-Value="@period.PeriodName" Name="name"/>
+                    <RadzenRequiredValidator Text="Name is required" Component="name" Popup="true"/>
+                    <RadzenLengthValidator Max="50" Text="Name cannot exceed 50 characters" Component="name"
+                                           Popup="true"/>
+                </EditTemplate>
+            </RadzenDataGridColumn>
+            <RadzenDataGridColumn TItem="AccountingPeriodsDto" Title="Is Adjustment"
+                                  Property="@nameof(AccountingPeriodsDto.IsAdjustment)" Width="10rem">
+                <Template Context="period">
+                    <RadzenText Text="@(period.IsAdjustment ? "Yes" : "No")" TextStyle="TextStyle.Body2"/>
+                </Template>
+                <EditTemplate Context="period">
+                    <RadzenCheckBox @bind-Value="period.IsAdjustment" Name="posting"/>
+                </EditTemplate>
+            </RadzenDataGridColumn>
+            <RadzenDataGridColumn TItem="AccountingPeriodsDto" Title="Status"
+                                  Property="@nameof(AccountingPeriodsDto.Status)" Width="8rem">
+                <Template Context="period">
+                    <RadzenText Text="@period.Status.ToString()" TextStyle="TextStyle.Body2"/>
+                </Template>
+                <EditTemplate Context="period">
+                    <RadzenDropDown TValue="string" Data="@(AccountingPeriodStatus.AllStatuses)"
+                                    @bind-Value="@period.Status" Name="status"/>
+                    <RadzenRequiredValidator Text="Status is required" Component="status" Popup="true"/>
+                </EditTemplate>
+            </RadzenDataGridColumn>
+            <RadzenDataGridColumn TItem="AccountingPeriodsDto" Title="Closed At"
+                                  Property="@nameof(AccountingPeriodsDto.ClosedAt)" Width="10rem">
+                <Template Context="period">
+                    <RadzenText Text="@period.ClosedAt?.ToString("MM-dd-yyyy hh:mm")" TextStyle="TextStyle.Body2"/>
+                </Template>
+            </RadzenDataGridColumn>
+            <RadzenDataGridColumn TItem="AccountingPeriodsDto" Title="Closed by"
+                                  Property="@nameof(AccountingPeriodsDto.ClosedByUserFullName)" Width="10rem">
+                <Template Context="period">
+                    <RadzenText Text="@period.ClosedByUserFullName" TextStyle="TextStyle.Body2"/>
+                </Template>
+            </RadzenDataGridColumn>
+            <RadzenDataGridColumn TItem="AccountingPeriodsDto" Resizable="false" Sortable="false" Filterable="false"
+                                  Frozen="true" FrozenPosition="FrozenColumnPosition.Right" Width="7rem">
+                <Template Context="period">
+                    <RadzenButton Icon="edit" ButtonStyle="ButtonStyle.Light" Variant="Variant.Flat"
+                                  Size="ButtonSize.Medium" class="rz-my-1 rz-ms-1" Disabled="@IsEditing"
+                                  Click="@(_ => EditItem(period))" @onclick:stopPropagation="true"/>
+                    <RadzenButton Icon="delete" ButtonStyle="ButtonStyle.Danger" Variant="Variant.Flat"
+                                  Size="ButtonSize.Medium" Shade="Shade.Lighter" class="rz-my-1 rz-ms-1"
+                                  Disabled="@IsEditing" Click="@(_ => DeleteItem(period))"
+                                  @onclick:stopPropagation="true"/>
+                    <RadzenButton Icon="calendar_month" ButtonStyle="ButtonStyle.Info" Variant="Variant.Flat"
+                                  Size="ButtonSize.Medium" Shade="Shade.Lighter" class="rz-my-1 rz-ms-1"
+                                  Disabled="@IsEditing" Click="@(_ => ChangeStatus(period))"/>
+                </Template>
+                <EditTemplate Context="period">
+                    <RadzenButton Icon="check" ButtonStyle="ButtonStyle.Success" Variant="Variant.Flat"
+                                  Size="ButtonSize.Medium" Click="@(_ => SaveItem(period))" aria-label="Save"/>
+                    <RadzenButton Icon="close" ButtonStyle="ButtonStyle.Light" Variant="Variant.Flat"
+                                  Size="ButtonSize.Medium" class="rz-my-1 rz-ms-1"
+                                  Click="@(_ => CancelEdit(period))" aria-label="Cancel"/>
+                </EditTemplate>
+            </RadzenDataGridColumn>
+        </Columns>
+    </AxiomDataGrid>
+</RadzenStack>
+
+@code {
+    protected override string CreateSuccessMessage => "Accounting period created.";
+    protected override string UpdateSuccessMessage => "Period updated.";
+    protected override string DeleteSuccessMessage => "Period deleted.";
+    protected override string DeleteDialogTitle => "Delete period";
+
+    protected override Task<IEnumerable<AccountingPeriodsDto>> LoadItemsAsync(long companyId)
+    {
+        return PeriodsService.GetByCompanyIdAsync(companyId);
+    }
+
+    protected override AccountingPeriodsDto CreateNewItem(long companyId)
+    {
+        return new AccountingPeriodsDto
+        {
+            CompanyId = companyId,
+            FiscalYear = 0,
+            PeriodNumber = 0,
+            PeriodName = string.Empty,
+            StartDate = DateOnly.FromDateTime(DateTime.Today),
+            EndDate = DateOnly.FromDateTime(DateTime.Today).AddMonths(1),
+            Status = AccountingPeriodStatus.Open,
+            IsAdjustment = false,
+            ClosedAt = null,
+            ClosedByUserId = null
+        };
+    }
+
+    protected override Task<AccountingPeriodsDto?> CreateItemAsync(AccountingPeriodsDto item)
+    {
+        return PeriodsService.AddAsync(item);
+    }
+
+    protected override Task UpdateItemAsync(AccountingPeriodsDto item)
+    {
+        return PeriodsService.UpdateAsync(item);
+    }
+
+    protected override Task DeleteItemAsync(long id)
+    {
+        return PeriodsService.DeleteAsync(id);
+    }
+
+    private async Task ChangeStatus(AccountingPeriodsDto period)
+    {
+        var result = await DialogSvc.OpenAsync<ChangeStatusDialog>(
+            "Change Period Status",
+            new Dictionary<string, object?>
+            {
+                ["StatusOptions"] = AccountingPeriodStatus.AllStatuses.ToList()
+            },
+            DialogOptions);
+
+        if (result is not string status)
+            return;
+
+        if (string.IsNullOrEmpty(status) || AccountingPeriodStatus.AllStatuses.All(s => s != status))
+            return;
+
+        var updatedPeriod = period.DeepCopy();
+        if (updatedPeriod is null)
+            return;
+
+        updatedPeriod.Status = status;
+
+        await ExecuteWithLoadingAsync(async () =>
+        {
+            await UpdateItemAsync(updatedPeriod);
+            await RefreshAsync();
+            await Grid.Reload();
+        });
+    }
+
+    protected override string GetDeleteConfirmationMessage(AccountingPeriodsDto item)
+    {
+        return $"Are you sure you want to delete period '{item.PeriodName}'?";
+    }
+
+    protected override void RestoreOriginalValue(AccountingPeriodsDto target, AccountingPeriodsDto original)
+    {
+        target.CompanyId = original.CompanyId;
+        target.FiscalYear = original.FiscalYear;
+        target.PeriodNumber = original.PeriodNumber;
+        target.PeriodName = original.PeriodName;
+        target.StartDate = original.StartDate;
+        target.EndDate = original.EndDate;
+        target.Status = original.Status;
+        target.IsAdjustment = original.IsAdjustment;
+        target.ClosedAt = original.ClosedAt;
+        target.ClosedByUserId = original.ClosedByUserId;
+        target.ClosedByUserFullName = original.ClosedByUserFullName;
+    }
+
+    protected override IEnumerable<AccountingPeriodsDto> SortItems(IEnumerable<AccountingPeriodsDto> items)
+    {
+        return items
+            .OrderBy(period => period.FiscalYear)
+            .ThenBy(period => period.StartDate);
+    }
+
+}

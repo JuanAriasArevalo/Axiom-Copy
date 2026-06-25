@@ -1,0 +1,49 @@
+@page "/roles"
+@page "/admin/roles"
+@rendermode @(new InteractiveServerRenderMode())
+@attribute [Authorize(Roles = RoleNames.SysAdmin)]
+@using Axiom.Identity.Authorization
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Identity
+@using Microsoft.EntityFrameworkCore
+@inject RoleManager<ApplicationRole> RoleManager
+
+<h3>Role Management</h3>
+
+@if (roles == null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Id</th>
+                <th>Name</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var role in roles)
+            {
+                <tr>
+                    <td>@role.Id</td>
+                    <td>@role.Name</td>
+                    <td>
+                        <button class="btn btn-primary btn-sm">Edit</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private List<ApplicationRole>? roles;
+
+    protected override async Task OnInitializedAsync()
+    {
+        roles = await RoleManager.Roles.AsNoTracking().ToListAsync();
+    }
+}

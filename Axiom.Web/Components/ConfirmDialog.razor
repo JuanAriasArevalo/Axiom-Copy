@@ -1,0 +1,63 @@
+@inject DialogService DialogService
+<RadzenStack Gap="1rem" Style="min-width: 360px; max-width: 480px;">
+    <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" Gap="0.75rem">
+        <RadzenIcon Icon="@Icon" Style="@IconStyle" />
+        <RadzenText TextStyle="TextStyle.H6" Style="margin:0;">
+            @Title
+        </RadzenText>
+    </RadzenStack>
+
+    <RadzenText TextStyle="TextStyle.Body1">
+        @Message
+    </RadzenText>
+
+    @if (!string.IsNullOrWhiteSpace(Details))
+    {
+        <RadzenText TextStyle="TextStyle.Body2" Style="color: var(--rz-text-secondary-color);">
+            @Details
+        </RadzenText>
+    }
+
+    <RadzenStack Orientation="Orientation.Horizontal"
+                 JustifyContent="JustifyContent.End"
+                 Gap="0.5rem">
+
+        <RadzenButton Text="@CancelText"
+                      ButtonStyle="ButtonStyle.Light"
+                      Click="@Cancel" />
+
+        <RadzenButton Text="@ConfirmText"
+                      ButtonStyle="@ConfirmButtonStyle"
+                      Icon="@ConfirmIcon"
+                      Click="@Confirm" />
+    </RadzenStack>
+</RadzenStack>
+
+@code {
+    [Parameter] public string Title { get; set; } = "Confirm action";
+    [Parameter] public string Message { get; set; } = "Are you sure?";
+    [Parameter] public string? Details { get; set; }
+
+    [Parameter] public string ConfirmText { get; set; } = "Yes";
+    [Parameter] public string CancelText { get; set; } = "Cancel";
+
+    [Parameter] public string Icon { get; set; } = "warning";
+    [Parameter] public string ConfirmIcon { get; set; } = "delete";
+
+    [Parameter] public ButtonStyle ConfirmButtonStyle { get; set; } = ButtonStyle.Danger;
+
+    private string IconStyle =>
+        ConfirmButtonStyle == ButtonStyle.Danger
+            ? "font-size: 2rem; color: var(--rz-danger);"
+            : "font-size: 2rem; color: var(--rz-warning);";
+
+    private void Confirm()
+    {
+        DialogService.Close(true);
+    }
+
+    private void Cancel()
+    {
+        DialogService.Close(false);
+    }
+}

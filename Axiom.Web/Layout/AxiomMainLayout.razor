@@ -1,0 +1,99 @@
+@inherits LayoutComponentBase
+@using Microsoft.AspNetCore.Components.WebAssembly.Authentication
+@inject NavigationManager Navigation
+
+<RadzenLayout Class="ax-layout">
+    <RadzenSidebar @bind-Expanded="_sidebarExpanded" FullHeight="true" Class="ax-sidebar" ResponsiveMaxWidth="768">
+        <div class="ax-sidebar-brand">
+            <a class="ax-brand" href="/">
+                <img class="ax-brand-logo" src="brand/axiom-icon.svg" alt="Axiom" />
+                <div>
+                    <div class="ax-brand-wordmark text-white">Axiom</div>
+                    <div class="ax-brand-tagline">Unified Data, Smarter Business</div>
+                </div>
+            </a>
+        </div>
+
+        <RadzenPanelMenu>
+            <RadzenPanelMenuItem Text="Dashboard" Icon="dashboard" Path="/" />
+            <RadzenPanelMenuItem Text="Accounting" Icon="account_balance" Path="/accounting" />
+            <RadzenPanelMenuItem Text="Accounts Payable" Icon="request_quote" Path="/accounts-payable" />
+            <RadzenPanelMenuItem Text="Accounts Receivable" Icon="receipt_long" Path="/accounts-receivable" />
+            <RadzenPanelMenuItem Text="Banking" Icon="account_balance_wallet" Path="/banking" />
+            <RadzenPanelMenuItem Text="Inventory" Icon="inventory_2" Path="/inventory" />
+            <RadzenPanelMenuItem Text="Reports" Icon="bar_chart" Path="/reports" />
+            <RadzenPanelMenuItem Text="Administration" Icon="settings">
+                <RadzenPanelMenuItem Text="Companies" Icon="business" Path="/admin/companies" />
+                <RadzenPanelMenuItem Text="Users" Icon="group" Path="/admin/users" />
+                <RadzenPanelMenuItem Text="Roles" Icon="admin_panel_settings" Path="/admin/roles" />
+            </RadzenPanelMenuItem>
+        </RadzenPanelMenu>
+    </RadzenSidebar>
+
+    <RadzenHeader Class="ax-header">
+        <div class="ax-header-shell">
+            <div class="ax-header-title-group">
+                <RadzenButton Icon="menu" ButtonStyle="ButtonStyle.Light" Variant="Variant.Flat" Click="@ToggleSidebar" aria-label="Toggle navigation" />
+                <div class="ax-header-title-copy">
+                    <h1 class="ax-page-title">Axiom</h1>
+                    <div class="ax-page-subtitle">Unified Data, Smarter Business</div>
+                </div>
+            </div>
+
+            <div class="ax-header-actions">
+                <RadzenButton Icon="notifications" ButtonStyle="ButtonStyle.Light" Variant="Variant.Flat" />
+                <AuthorizeView>
+                    <Authorized Context="authContext">
+                        <RadzenProfileMenu ToggleAriaLabel="User menu">
+                            <Template>
+                                <RadzenIcon Icon="account_circle" />
+                                <span class="ax-user-name">@GetDisplayName(authContext.User)</span>
+                            </Template>
+                            <ChildContent>
+                                <RadzenProfileMenuItem Text="Profile" Icon="person" Path="/profile" />
+                                <RadzenProfileMenuItem Text="Settings" Icon="settings" Path="/settings" />
+                            </ChildContent>
+                        </RadzenProfileMenu>
+                        <RadzenButton Icon="logout" ButtonStyle="ButtonStyle.Light" Variant="Variant.Flat" Click="@BeginLogout" aria-label="Log out" />
+                    </Authorized>
+                    <NotAuthorized>
+                        <RadzenButton Text="Log in" Icon="login" ButtonStyle="ButtonStyle.Primary" Click="@BeginLogin" />
+                    </NotAuthorized>
+                </AuthorizeView>
+            </div>
+        </div>
+    </RadzenHeader>
+
+    <RadzenBody Class="ax-body">
+        <main class="ax-main">
+            @Body
+        </main>
+    </RadzenBody>
+</RadzenLayout>
+
+@code {
+    private bool _sidebarExpanded = true;
+
+    private void ToggleSidebar()
+    {
+        _sidebarExpanded = !_sidebarExpanded;
+    }
+
+    private void BeginLogin()
+    {
+        Navigation.NavigateToLogin("authentication/login");
+    }
+
+    private void BeginLogout()
+    {
+        Navigation.NavigateToLogout("authentication/logout");
+    }
+
+    private static string GetDisplayName(System.Security.Claims.ClaimsPrincipal user)
+    {
+        return user.Identity?.Name
+            ?? user.FindFirst("name")?.Value
+            ?? user.FindFirst("email")?.Value
+            ?? "Account";
+    }
+}

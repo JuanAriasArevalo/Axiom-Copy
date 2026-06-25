@@ -1,0 +1,18 @@
+<RadzenButton Icon="@Icon" Text="@Title" ButtonStyle="ButtonStyle.Primary" Click="@OnClick"
+              Style="width: 18rem; height: 7rem;">
+    <RadzenStack Orientation="Orientation.Horizontal" Gap="1rem">
+        <RadzenColumn Size="3">
+            <RadzenImage Path="@Icon" Style="width: 5rem"/>
+        </RadzenColumn>
+        <RadzenColumn Size="9">
+            <RadzenText Text="@Title" TextAlign="TextAlign.Center"  TextStyle="TextStyle.DisplayH5"
+                        class="rz-color-white"/>
+        </RadzenColumn>
+    </RadzenStack>
+</RadzenButton>
+
+@code {
+    [Parameter, EditorRequired] public required string Title { get; set; }
+    [Parameter] public string Icon { get; set; } = string.Empty;
+    [Parameter, EditorRequired] public EventCallback OnClick { get; set; }
+}

@@ -1,0 +1,179 @@
+@page "/Account/Register"
+@using Axiom.Database.Data
+@using Microsoft.EntityFrameworkCore
+@using Axiom.Identity.Authorization
+
+@inject UserManager<ApplicationUser> UserManager
+@inject AxiomDbContext DbContext
+@inject ILogger<Register> Logger
+@inject NavigationManager NavigationManager
+
+<PageTitle>Register</PageTitle>
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="text-center mb-0">Create account</h3>
+                </div>
+                <div class="card-body">
+                    @if (!string.IsNullOrEmpty(errorMessage))
+                    {
+                        <div class="alert alert-danger">@errorMessage</div>
+                    }
+
+                    @if (!string.IsNullOrEmpty(successMessage))
+                    {
+                        <div class="alert alert-success">@successMessage</div>
+                    }
+
+                    <EditForm Model="Input" OnValidSubmit="RegisterUser" FormName="register" method="post">
+                        <DataAnnotationsValidator />
+                        <ValidationSummary class="text-danger mb-3" />
+
+                        <div class="form-floating mb-3">
+                            <InputText @bind-Value="Input.FullName" class="form-control" autocomplete="name" placeholder="Full name" />
+                            <label>Full Name</label>
+                            <ValidationMessage For="() => Input.FullName" class="text-danger" />
+                        </div>
+                        <div class="form-floating mb-3">
+                            <InputText @bind-Value="Input.Email" class="form-control" autocomplete="username" placeholder="name@example.com" />
+                            <label>Email</label>
+                            <ValidationMessage For="() => Input.Email" class="text-danger" />
+                        </div>
+                        <div class="form-floating mb-3">
+                            <InputText type="password" @bind-Value="Input.Password" class="form-control" autocomplete="new-password" placeholder="password" />
+                            <label>Password</label>
+                            <ValidationMessage For="() => Input.Password" class="text-danger" />
+                        </div>
+                        <div class="form-floating mb-3">
+                            <InputText type="password" @bind-Value="Input.ConfirmPassword" class="form-control" autocomplete="new-password" placeholder="confirm password" />
+                            <label>Confirm Password</label>
+                            <ValidationMessage For="() => Input.ConfirmPassword" class="text-danger" />
+                        </div>
+                        <div>
+                            <button type="submit" class="w-100 btn btn-lg btn-primary">Register</button>
+                        </div>
+                    </EditForm>
+                </div>
+                <div class="card-footer text-center">
+                    <p class="mb-0"><a href="Account/Login">Back to login</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private string? errorMessage;
+    private string? successMessage;
+
+    [SupplyParameterFromForm]
+    private InputModel? FormInput { get; set; }
+
+    [Parameter]
+    [SupplyParameterFromQuery]
+    public string? ReturnUrl { get; set; }
+
+    private InputModel Input => FormInput ??= new();
+
+    private async Task RegisterUser()
+    {
+        errorMessage = null;
+        successMessage = null;
+
+        var user = new ApplicationUser
+        {
+            UserName = Input.Email,
+            Email = Input.Email,
+            FullName = Input.FullName,
+            DefaultCompanyId = Axiom.Shared.Authorization.AccessDefaults.DemoCompanyId
+        };
+
+        var createResult = await UserManager.CreateAsync(user, Input.Password);
+        if (!createResult.Succeeded)
+        {
+            errorMessage = string.Join(" ", createResult.Errors.Select(e => e.Description));
+            return;
+        }
+
+        var roleResult = await UserManager.AddToRoleAsync(user, RoleNames.Guest);
+        if (!roleResult.Succeeded)
+        {
+            var deleteResult = await UserManager.DeleteAsync(user);
+            if (!deleteResult.Succeeded)
+            {
+                Logger.LogWarning(
+                    "Unable to remove user {Email} after failing to assign {RoleName} role during registration.",
+                    user.Email,
+                    RoleNames.Guest);
+            }
+
+            errorMessage = string.Join(" ", roleResult.Errors.Select(e => e.Description));
+            return;
+        }
+
+        await EnsureGuestDemoCompanyAccessAsync(user);
+
+        var token = await UserManager.GenerateEmailConfirmationTokenAsync(user);
+        token = Uri.EscapeDataString(token);
+        var email = Uri.EscapeDataString(user.Email!);
+        var returnUrl = Uri.EscapeDataString(SafeReturnUrl(ReturnUrl));
+        var confirmationUrl = $"Account/ConfirmEmail?email={email}&token={token}&returnUrl={returnUrl}";
+
+        Logger.LogInformation("Confirm email for user {Email} by opening {ConfirmationUrl}", user.Email, confirmationUrl);
+        successMessage = "Registration successful. Please confirm your email before logging in.";
+    }
+
+    private async Task EnsureGuestDemoCompanyAccessAsync(ApplicationUser user)
+    {
+        var demoCompanyId = Axiom.Shared.Authorization.AccessDefaults.DemoCompanyId;
+        var exists = await DbContext.UserCompanyRoles.AnyAsync(role =>
+            role.UserId == user.Id
+            && role.CompanyId == demoCompanyId
+            && role.RoleName == Axiom.Shared.Authorization.CompanyRoleNames.Guest);
+
+        if (exists)
+        {
+            return;
+        }
+
+        DbContext.UserCompanyRoles.Add(new UserCompanyRole
+        {
+            UserId = user.Id,
+            CompanyId = demoCompanyId,
+            RoleName = Axiom.Shared.Authorization.CompanyRoleNames.Guest
+        });
+
+        await DbContext.SaveChangesAsync();
+    }
+
+    private sealed class InputModel
+    {
+        [Required]
+        [StringLength(100)]
+        public string FullName { get; set; } = string.Empty;
+
+        [Required]
+        [EmailAddress]
+        public string Email { get; set; } = string.Empty;
+
+        [Required]
+        [StringLength(100, MinimumLength = 6)]
+        [DataType(DataType.Password)]
+        public string Password { get; set; } = string.Empty;
+
+        [Required]
+        [DataType(DataType.Password)]
+        [Compare(nameof(Password), ErrorMessage = "Password and confirmation password do not match.")]
+        public string ConfirmPassword { get; set; } = string.Empty;
+    }
+
+    private static string SafeReturnUrl(string? returnUrl)
+    {
+        if (string.IsNullOrEmpty(returnUrl)) return "/";
+        if (returnUrl.StartsWith('/') && !returnUrl.StartsWith("//")) return returnUrl;
+        return "/";
+    }
+}

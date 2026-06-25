@@ -1,0 +1,94 @@
+.axiom-profile-menu {
+    border-radius: 10px;
+}
+
+.axiom-profile-menu .rz-profile-menu {
+    background: transparent;
+    border: 0;
+}
+
+.axiom-profile-menu .rz-profile-menu-item-link {
+    border-radius: 10px;
+    padding: .35rem .75rem;
+    transition: all .2s ease;
+}
+
+.axiom-profile-menu .rz-profile-menu-item-link:hover {
+    background: rgba(21, 94, 239, .08);
+}
+
+.axiom-profile-menu .rz-profile-menu-trigger {
+    border-radius: 10px;
+    padding: .35rem .5rem;
+}
+
+.axiom-profile-menu .rz-profile-menu-trigger:hover {
+    background: rgba(21, 94, 239, .08);
+}
+
+.axiom-profile-menu .rz-profile-menu-panel {
+    border: 1px solid var(--axiom-border);
+    border-radius: 12px;
+    box-shadow: var(--axiom-shadow);
+    background: var(--axiom-surface);
+}
+
+.axiom-profile-menu .rz-profile-menu-panel .rz-navigation-item-wrapper {
+    border-radius: 8px;
+    margin: .2rem;
+}
+
+.axiom-profile-menu .rz-profile-menu-panel .rz-navigation-item-wrapper:hover {
+    background: rgba(21, 94, 239, .08);
+}
+
+html:root {
+    --rz-profile-menu-background-color: white;
+}
+
+.axiom-header-content {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(220px, 360px) minmax(0, 1fr);
+    align-items: center;
+}
+
+.axiom-header-left {
+    justify-self: start;
+    min-width: 0;
+}
+
+.axiom-header-right {
+    justify-self: end;
+    min-width: 0;
+}
+
+.axiom-header-company-dropdown {
+    width: 100%;
+    justify-self: center;
+}
+
+.axiom-sidebar {
+    height: calc(100vh - 64px);
+}
+
+.axiom-sidebar-inner {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+}
+
+.axiom-menu {
+    flex: 1 1 auto;
+}
+
+@media (max-width: 768px) {
+    .axiom-header-content {
+        grid-template-columns: auto minmax(120px, 1fr) auto;
+        gap: .5rem !important;
+    }
+
+    .axiom-header-company-dropdown {
+        min-width: 0;
+    }
+}

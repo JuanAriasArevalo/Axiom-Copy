@@ -1,0 +1,76 @@
+@typeparam TItem where TItem : notnull
+
+<RadzenDataGrid TItem="TItem" Data="@Data" Count="@Count" @ref="@_grid" LoadData="@LoadData" RowCreate="@RowCreate"
+                RowUpdate="@RowUpdate" RowEdit="@RowEdit" AllowFiltering="@AllowFiltering"
+                AllowPaging="@AllowPaging" AllowSorting="@AllowSorting" AllowColumnResize="@AllowColumnResize"
+                AllowAlternatingRows="@AllowAlternatingRows" ShowPagingSummary="@ShowPagingSummary" 
+                IsLoading="@IsLoading" KeyProperty="@KeyProperty" ColumnWidth="@ColumnWidth" PageSize="@PageSize" 
+                PageSizeOptions="@PageSizeOptions" PagerHorizontalAlign="@PagerHorizontalAlign" Density="@Density" 
+                FilterMode="@FilterMode" LogicalFilterOperator="@LogicalFilterOperator" SelectionMode="@SelectionMode"
+                EditMode="@EditMode" Sort="@Sort" Page="@Page" Group="@Group" Filter="@Filter" 
+                HeaderTemplate="@HeaderTemplate" @attributes="AdditionalAttributes">
+    <Columns>
+        @Columns
+    </Columns>
+    <LoadingTemplate>
+        {
+            @LoadingTemplate
+        }
+        else
+        {
+            <RadzenProgressBarCircular ProgressBarStyle="ProgressBarStyle.Primary" Value="100" ShowValue="false"
+                                       Mode="ProgressBarMode.Indeterminate" />
+        }
+    </LoadingTemplate>
+</RadzenDataGrid>
+
+@code {
+    private RadzenDataGrid<TItem>? _grid;
+
+    [Parameter] public IEnumerable<TItem>? Data { get; set; }
+    [Parameter] public int Count { get; set; }
+    [Parameter] public bool IsLoading { get; set; }
+    [Parameter] public string? KeyProperty { get; set; }
+
+    [Parameter] public bool AllowFiltering { get; set; } = true;
+    [Parameter] public bool AllowPaging { get; set; } = true;
+    [Parameter] public bool AllowSorting { get; set; } = true;
+    [Parameter] public bool AllowColumnResize { get; set; } = true;
+    [Parameter] public bool AllowAlternatingRows { get; set; } = true;
+    [Parameter] public bool ShowPagingSummary { get; set; } = true;
+
+    [Parameter] public string ColumnWidth { get; set; } = "8rem";
+    [Parameter] public int PageSize { get; set; } = 10;
+    [Parameter] public IEnumerable<int> PageSizeOptions { get; set; } = [10, 20, 50, 100];
+    [Parameter] public HorizontalAlign PagerHorizontalAlign { get; set; } = HorizontalAlign.Justify;
+    [Parameter] public Density Density { get; set; } = Density.Compact;
+    [Parameter] public FilterMode FilterMode { get; set; } = FilterMode.Advanced;
+    [Parameter] public LogicalFilterOperator LogicalFilterOperator { get; set; } = LogicalFilterOperator.And;
+    [Parameter] public DataGridSelectionMode SelectionMode { get; set; } = DataGridSelectionMode.Single;
+    [Parameter] public DataGridEditMode EditMode { get; set; } = DataGridEditMode.Single;
+
+    [Parameter] public EventCallback<LoadDataArgs> LoadData { get; set; }
+    [Parameter] public EventCallback<TItem> RowCreate { get; set; }
+    [Parameter] public EventCallback<TItem> RowUpdate { get; set; }
+    [Parameter] public EventCallback<TItem> RowEdit { get; set; }
+    [Parameter] public EventCallback<TItem> RowCancel { get; set; }
+    [Parameter] public EventCallback<DataGridColumnSortEventArgs<TItem>> Sort { get; set; }
+    [Parameter] public EventCallback<PagerEventArgs> Page { get; set; }
+    [Parameter] public EventCallback<DataGridColumnGroupEventArgs<TItem>> Group { get; set; }
+    [Parameter] public EventCallback<DataGridColumnFilterEventArgs<TItem>> Filter { get; set; }
+
+    [Parameter] public RenderFragment? HeaderTemplate { get; set; }
+    [Parameter] public RenderFragment? LoadingTemplate { get; set; }
+    [Parameter] public RenderFragment? Columns { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public Dictionary<string, object>? AdditionalAttributes { get; set; }
+
+    public bool IsValid => _grid?.IsValid ?? true;
+
+    public Task InsertRow(TItem item) => _grid?.InsertRow(item) ?? Task.CompletedTask;
+    public Task EditRow(TItem item) => _grid?.EditRow(item) ?? Task.CompletedTask;
+    public void CancelEditRow(TItem item) => _grid?.CancelEditRow(item);
+    public Task UpdateRow(TItem item) => _grid?.UpdateRow(item) ?? Task.CompletedTask;
+    public Task Reload() => _grid?.Reload() ?? Task.CompletedTask;
+}

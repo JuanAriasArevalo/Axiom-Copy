@@ -1,0 +1,435 @@
+@page "/Account/Login"
+
+@layout LoginLayout
+
+@inject SignInManager<ApplicationUser> SignInManager
+@inject ILogger<Login> Logger
+@inject NavigationManager NavigationManager
+
+<PageTitle>Log in | AXIOM</PageTitle>
+
+<RadzenLayout class="axiom-login-layout">
+    <RadzenBody class="axiom-login-body">
+        <div class="axiom-login-shell">
+            <section class="axiom-login-hero">
+                <RadzenStack Gap="2rem" class="axiom-hero-content">
+                    <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" Gap="1rem">
+                        <img class="axiom-brand-mark" src="branding/logo/svg/axiom-symbol.svg" alt="AXIOM" />
+                        <RadzenStack Gap="0.1rem">
+                            <RadzenText Text="AXIOM" class="axiom-brand-wordmark" />
+                            <RadzenText Text="Unified Data, Smarter Business" class="axiom-brand-motto" />
+                        </RadzenStack>
+                    </RadzenStack>
+
+                    <RadzenStack Gap="1rem" class="axiom-hero-message">
+                        <RadzenText Text="One operational truth for your business." class="axiom-hero-title" />
+                        <RadzenText Text="Manage accounting, receivables, payables, banking, inventory, and reporting from one consistent data foundation." class="axiom-hero-subtitle" />
+                    </RadzenStack>
+
+                    <RadzenStack Orientation="Orientation.Horizontal" Gap="0.75rem" class="axiom-module-list">
+                        <RadzenBadge Text="Accounting" class="axiom-module-badge" />
+                        <RadzenBadge Text="Inventory" class="axiom-module-badge" />
+                        <RadzenBadge Text="Sales" class="axiom-module-badge" />
+                        <RadzenBadge Text="Purchasing" class="axiom-module-badge" />
+                        <RadzenBadge Text="Reports" class="axiom-module-badge" />
+                    </RadzenStack>
+
+                    <RadzenText Text="@($"© {DateTime.Now.Year.ToString()} AXIOM")" class="axiom-copyright" />
+                </RadzenStack>
+            </section>
+
+            <section class="axiom-login-panel">
+                <RadzenCard class="axiom-login-card">
+                    <RadzenStack Gap="1.25rem">
+                        <RadzenStack Gap="0.25rem">
+                            <RadzenText Text="Welcome back" class="axiom-card-title" />
+                            <RadzenText Text="Sign in to continue to AXIOM." class="axiom-card-subtitle" />
+                        </RadzenStack>
+
+                        @if (!string.IsNullOrWhiteSpace(errorMessage))
+                        {
+                            <RadzenAlert AlertStyle="AlertStyle.Danger" Variant="Variant.Flat" Shade="Shade.Lighter" AllowClose="false">
+                                @errorMessage
+                            </RadzenAlert>
+                        }
+
+                        <EditForm Model="Input" OnValidSubmit="LoginUser" FormName="login" method="post">
+                            <DataAnnotationsValidator />
+                            <ValidationSummary class="axiom-validation-summary" />
+
+                            <RadzenStack Gap="1rem">
+                                <RadzenFormField Text="Email" Variant="Variant.Outlined" Style="width:100%;">
+                                    <ChildContent>
+                                        @* InputText is intentionally kept for ASP.NET Identity static form binding compatibility. *@
+                                        <InputText id="login-email"
+                                                   @bind-Value="Input.Email"
+                                                   class="rz-textbox axiom-input"
+                                                   autocomplete="username"
+                                                   aria-required="true"
+                                                   placeholder="name@example.com" />
+                                    </ChildContent>
+                                </RadzenFormField>
+                                <ValidationMessage For="() => Input.Email" class="axiom-validation-message" />
+
+                                <RadzenFormField Text="Password" Variant="Variant.Outlined" Style="width:100%;">
+                                    <ChildContent>
+                                        @* InputText is intentionally kept for ASP.NET Identity static form binding compatibility. *@
+                                        <InputText id="login-password"
+                                                   type="password"
+                                                   @bind-Value="Input.Password"
+                                                   class="rz-textbox axiom-input"
+                                                   autocomplete="current-password"
+                                                   aria-required="true"
+                                                   placeholder="Password" />
+                                    </ChildContent>
+                                </RadzenFormField>
+                                <ValidationMessage For="() => Input.Password" class="axiom-validation-message" />
+
+                                <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" JustifyContent="JustifyContent.SpaceBetween" class="axiom-login-options">
+                                    <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" Gap="0.5rem">
+                                        <InputCheckbox id="login-remember" @bind-Value="Input.RememberMe" class="rz-checkbox-input axiom-checkbox" />
+                                        <label class="axiom-checkbox-label" for="login-remember">Remember me</label>
+                                    </RadzenStack>
+
+                                    <RadzenLink Path="Account/ForgotPassword" Text="Forgot password?" class="axiom-link" />
+                                </RadzenStack>
+
+                                <RadzenButton Text="Sign in"
+                                              ButtonType="ButtonType.Submit"
+                                              ButtonStyle="ButtonStyle.Primary"
+                                              Size="ButtonSize.Large"
+                                              Icon="login"
+                                              class="axiom-signin-button" />
+                            </RadzenStack>
+                        </EditForm>
+
+                        @if (externalLogins.Any())
+                        {
+                            <RadzenStack Gap="0.75rem" class="axiom-external-logins">
+                                <RadzenText Text="Or continue with" class="axiom-divider-text" />
+
+                                <form action="Account/PerformExternalLogin" method="post">
+                                    <AntiforgeryToken />
+                                    <input type="hidden" name="ReturnUrl" value="@ReturnUrl" />
+
+                                    <RadzenStack Gap="0.75rem">
+                                        @foreach (var provider in externalLogins)
+                                        {
+                                            <button type="submit"
+                                                    class="rz-button rz-button-md rz-variant-outlined axiom-external-button"
+                                                    name="provider"
+                                                    value="@provider.Name"
+                                                    title="Log in using your @provider.DisplayName account">
+                                                <span class="rz-button-text">Continue with @provider.DisplayName</span>
+                                            </button>
+                                        }
+                                    </RadzenStack>
+                                </form>
+                            </RadzenStack>
+                        }
+
+                        <RadzenStack AlignItems="AlignItems.Center" Gap="0.35rem" class="axiom-card-footer">
+                            <RadzenLink Path="Account/Register" Text="Create new account" class="axiom-link" />
+                            <RadzenText Text="AXIOM Solution Identity Provider" class="axiom-card-subtitle" />
+                        </RadzenStack>
+                    </RadzenStack>
+                </RadzenCard>
+            </section>
+        </div>
+    </RadzenBody>
+</RadzenLayout>
+
+<style>
+    :root {
+        --axiom-primary: #155EEF;
+        --axiom-primary-dark: #0F172A;
+        --axiom-accent: #06B6D4;
+        --axiom-background: #F8FAFC;
+        --axiom-surface: #FFFFFF;
+        --axiom-border: #E2E8F0;
+        --axiom-muted: #64748B;
+        --axiom-danger: #EF4444;
+        --axiom-radius: 18px;
+        --axiom-shadow: 0 24px 70px rgba(15, 23, 42, .16);
+    }
+
+    .axiom-login-layout,
+    .axiom-login-body {
+        min-height: 100vh;
+        background: var(--axiom-background);
+        font-family: Inter, "Segoe UI", Arial, sans-serif;
+    }
+
+    .axiom-login-shell {
+        min-height: 100vh;
+        display: grid;
+        grid-template-columns: minmax(360px, 44%) 1fr;
+        background: var(--axiom-background);
+    }
+
+    .axiom-login-hero {
+        position: relative;
+        overflow: hidden;
+        padding: clamp(2rem, 4vw, 4rem);
+        color: white;
+        background:
+            radial-gradient(circle at 18% 12%, rgba(6, 182, 212, .42), transparent 28%),
+            radial-gradient(circle at 88% 76%, rgba(21, 94, 239, .48), transparent 30%),
+            linear-gradient(160deg, #071022 0%, var(--axiom-primary-dark) 48%, #08142A 100%);
+    }
+
+    .axiom-login-hero::after {
+        content: "";
+        position: absolute;
+        inset: auto -10% -20% -10%;
+        height: 42%;
+        opacity: .28;
+        background-image:
+            linear-gradient(rgba(6, 182, 212, .45) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(6, 182, 212, .45) 1px, transparent 1px);
+        background-size: 36px 36px;
+        transform: perspective(600px) rotateX(62deg);
+        transform-origin: bottom;
+    }
+
+    .axiom-hero-content {
+        position: relative;
+        z-index: 1;
+        min-height: calc(100vh - 8rem);
+        justify-content: space-between;
+    }
+
+    .axiom-brand-mark {
+        width: 72px;
+        height: 72px;
+        border-radius: 20px;
+        box-shadow: 0 18px 40px rgba(6, 182, 212, .24);
+    }
+
+    .axiom-brand-wordmark {
+        color: white;
+        font-size: 2rem;
+        font-weight: 900;
+        letter-spacing: .18em;
+        line-height: 1;
+    }
+
+    .axiom-brand-motto {
+        color: #BAE6FD;
+        font-weight: 600;
+    }
+
+    .axiom-hero-title {
+        max-width: 44rem;
+        color: white;
+        font-size: clamp(2.4rem, 5vw, 4.4rem);
+        line-height: .98;
+        font-weight: 500;
+        letter-spacing: -.055em;
+    }
+
+    .axiom-hero-subtitle {
+        max-width: 38rem;
+        color: #CBD5E1;
+        font-size: 1.125rem;
+        line-height: 1.7;
+    }
+
+    .axiom-module-list {
+        flex-wrap: wrap;
+    }
+
+    .axiom-module-badge {
+        color: #E0F2FE;
+        background: rgba(255, 255, 255, .08);
+        border: 1px solid rgba(186, 230, 253, .22);
+        border-radius: 999px;
+        padding: .55rem .8rem;
+    }
+
+    .axiom-copyright {
+        color: #94A3B8;
+        font-size: .875rem;
+    }
+
+    .axiom-login-panel {
+        display: grid;
+        place-items: center;
+        padding: clamp(1.5rem, 4vw, 4rem);
+    }
+
+    .axiom-login-card {
+        width: min(460px, 100%);
+        padding: clamp(1.25rem, 3vw, 2rem);
+        border: 1px solid var(--axiom-border);
+        border-radius: var(--axiom-radius);
+        background: var(--axiom-surface);
+        box-shadow: var(--axiom-shadow);
+    }
+
+    .axiom-card-title {
+        color: var(--axiom-primary-dark);
+        font-size: 2rem;
+        font-weight: 900;
+        letter-spacing: -.04em;
+        line-height: 1.1;
+    }
+
+    .axiom-card-subtitle,
+    .axiom-divider-text {
+        color: var(--axiom-muted);
+        font-size: .95rem;
+    }
+
+    .axiom-input {
+        width: 100%;
+        min-height: 42px;
+        border-radius: 12px;
+    }
+
+    .axiom-validation-summary,
+    .axiom-validation-message {
+        color: var(--axiom-danger);
+        font-size: .875rem;
+    }
+
+    .axiom-login-options {
+        margin-top: .25rem;
+    }
+
+    .axiom-checkbox-label {
+        color: var(--axiom-primary-dark);
+        font-size: .95rem;
+    }
+
+    .axiom-link {
+        color: var(--axiom-primary);
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .axiom-link:hover {
+        color: var(--axiom-accent);
+        text-decoration: underline;
+    }
+
+    .axiom-signin-button {
+        width: 100%;
+        min-height: 46px;
+        border-radius: 14px;
+        background: linear-gradient(135deg, var(--axiom-primary), #0B4FD9);
+        box-shadow: 0 14px 30px rgba(21, 94, 239, .26);
+        font-weight: 800;
+    }
+
+    .axiom-external-logins {
+        padding-top: .5rem;
+    }
+
+    .axiom-external-button {
+        width: 100%;
+        justify-content: center;
+        border-radius: 14px;
+        border-color: var(--axiom-border);
+        color: var(--axiom-primary-dark);
+        background: white;
+    }
+
+    .axiom-card-footer {
+        padding-top: .25rem;
+        text-align: center;
+    }
+
+    @@media (max-width: 900px) {
+        .axiom-login-shell {
+            grid-template-columns: 1fr;
+        }
+
+        .axiom-login-hero {
+            min-height: auto;
+        }
+
+        .axiom-hero-content {
+            min-height: auto;
+            gap: 2rem;
+        }
+
+        .axiom-module-list,
+        .axiom-copyright {
+            display: none;
+        }
+    }
+</style>
+
+@code {
+    private string? errorMessage;
+    private IEnumerable<AuthenticationScheme> externalLogins = Enumerable.Empty<AuthenticationScheme>();
+
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = default!;
+
+    [SupplyParameterFromForm]
+    private InputModel? FormInput { get; set; }
+
+    private InputModel Input => FormInput ??= new();
+
+    [Parameter]
+    [SupplyParameterFromQuery]
+    public string? ReturnUrl { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (HttpMethods.IsGet(HttpContext.Request.Method))
+        {
+            // Clear the existing external cookie to ensure a clean login process.
+            await HttpContext.SignOutAsync(IdentityConstants.ExternalScheme);
+        }
+
+        externalLogins = await SignInManager.GetExternalAuthenticationSchemesAsync();
+        ReturnUrl = SafeReturnUrl(ReturnUrl);
+    }
+
+    public async Task LoginUser()
+    {
+        var result = await SignInManager.PasswordSignInAsync(Input.Email, Input.Password, Input.RememberMe, lockoutOnFailure: true);
+        if (result.Succeeded)
+        {
+            Logger.LogInformation("User logged in.");
+            NavigationManager.NavigateTo(SafeReturnUrl(ReturnUrl));
+        }
+        else if (result.IsNotAllowed)
+        {
+            errorMessage = "You must confirm your email before signing in.";
+        }
+        else if (result.IsLockedOut)
+        {
+            Logger.LogWarning("User account locked out.");
+            NavigationManager.NavigateTo("Account/Lockout");
+        }
+        else
+        {
+            errorMessage = "Invalid login attempt.";
+        }
+    }
+
+    private sealed class InputModel
+    {
+        [Required]
+        [EmailAddress]
+        public string Email { get; set; } = "";
+
+        [Required]
+        [DataType(DataType.Password)]
+        public string Password { get; set; } = "";
+
+        [Display(Name = "Remember me?")]
+        public bool RememberMe { get; set; }
+    }
+
+    private static string SafeReturnUrl(string? returnUrl)
+    {
+        if (string.IsNullOrEmpty(returnUrl)) return "/";
+        if (returnUrl.StartsWith('/') && !returnUrl.StartsWith("//")) return returnUrl;
+        return "/";
+    }
+}

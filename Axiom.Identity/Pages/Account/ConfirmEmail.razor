@@ -1,0 +1,83 @@
+@page "/Account/ConfirmEmail"
+@using Microsoft.AspNetCore.Identity
+@inject UserManager<ApplicationUser> UserManager
+@inject NavigationManager NavigationManager
+
+<PageTitle>Confirm Email</PageTitle>
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="text-center mb-0">Email confirmation</h3>
+                </div>
+                <div class="card-body">
+                    @if (isSuccess)
+                    {
+                        <div class="alert alert-success">Your email was confirmed successfully. You can now sign in.</div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-danger">@message</div>
+                    }
+                </div>
+                <div class="card-footer text-center">
+                    <p class="mb-0"><a href="@loginUrl">Go to login</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    [SupplyParameterFromQuery]
+    public string? Email { get; set; }
+
+    [Parameter]
+    [SupplyParameterFromQuery]
+    public string? Token { get; set; }
+
+    [Parameter]
+    [SupplyParameterFromQuery]
+    public string? ReturnUrl { get; set; }
+
+    private bool isSuccess;
+    private string message = "Invalid confirmation link.";
+    private string loginUrl = "Account/Login";
+
+    protected override async Task OnInitializedAsync()
+    {
+        var returnUrl = SafeReturnUrl(ReturnUrl);
+        loginUrl = $"Account/Login?ReturnUrl={Uri.EscapeDataString(returnUrl)}";
+
+        if (string.IsNullOrWhiteSpace(Email) || string.IsNullOrWhiteSpace(Token))
+        {
+            return;
+        }
+
+        var user = await UserManager.FindByEmailAsync(Email);
+        if (user is null)
+        {
+            message = "User was not found.";
+            return;
+        }
+
+        var result = await UserManager.ConfirmEmailAsync(user, Token);
+        if (result.Succeeded)
+        {
+            isSuccess = true;
+            return;
+        }
+
+        message = string.Join(" ", result.Errors.Select(e => e.Description));
+    }
+
+    private static string SafeReturnUrl(string? returnUrl)
+    {
+        if (string.IsNullOrEmpty(returnUrl)) return "/";
+        if (returnUrl.StartsWith('/') && !returnUrl.StartsWith("//")) return returnUrl;
+        return "/";
+    }
+}

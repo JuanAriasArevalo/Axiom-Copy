@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Axiom.Web</title>
+    <base href="/"/>
+    <link rel="preload" id="webassembly"/>
+    <link rel="stylesheet" href="lib/bootstrap/dist/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="css/app.css"/>
+    <link rel="icon" href="favicon.ico"/>
+    <link href="Axiom.Web.styles.css" rel="stylesheet"/>
+    <script type="importmap"></script>
+    <link rel="stylesheet" href="_content/Radzen.Blazor/css/material-base.css"/>
+    <link href="css/axiom-theme.css" rel="stylesheet"/>
+    <link href="css/axiom-layout.css" rel="stylesheet"/>
+</head>
+
+<body>
+<div id="app">
+    <div class="axiom-loading-container"
+         style="display:flex; flex-direction:column; justify-content:center; align-items:center; height:100vh;">
+
+        <div>
+            <img src="branding/icons/png/axiom-icon-192x192.png"
+                 class="axiom-loading-logo"
+                 alt="AXIOM"/>
+        </div>
+
+        <div>
+            <h1 class="axiom-loading-title">
+                AXIOM
+            </h1>
+        </div>
+
+        <div class="axiom-loading-motto">
+            Unified Data, Smarter Business
+        </div>
+
+        <div class="axiom-loading-spinner"></div>
+
+        <div class="axiom-loading-text">
+            Please wait while your workspace is loading...
+        </div>
+
+    </div>
+</div>
+
+<div id="blazor-error-ui">
+    An unhandled error has occurred.
+    <a href="." class="reload">Reload</a>
+    <span class="dismiss">🗙</span>
+</div>
+<script src="_content/Microsoft.AspNetCore.Components.WebAssembly.Authentication/AuthenticationService.js"></script>
+<script src="_framework/blazor.webassembly#[.{fingerprint}].js"></script>
+<script src="_content/Radzen.Blazor/Radzen.Blazor.js"></script>
+</body>
+
+</html>

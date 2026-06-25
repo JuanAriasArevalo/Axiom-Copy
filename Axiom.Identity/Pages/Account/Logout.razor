@@ -1,0 +1,71 @@
+@page "/Account/Logout"
+@using Microsoft.AspNetCore.Authentication
+@using Microsoft.AspNetCore.Identity
+@using Duende.IdentityServer.Services
+@inject SignInManager<ApplicationUser> SignInManager
+@inject IIdentityServerInteractionService Interaction
+@inject ILogger<Logout> Logger
+@inject NavigationManager NavigationManager
+
+<PageTitle>Log out</PageTitle>
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-header bg-danger text-white">
+                    <h3 class="text-center mb-0">Log out</h3>
+                </div>
+                <div class="card-body text-center">
+                    <p>Are you sure you want to log out?</p>
+                    <form method="post">
+                        <AntiforgeryToken />
+                        <button type="submit" class="btn btn-danger btn-lg w-100">Yes, Log out</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = default!;
+
+    [Parameter]
+    [SupplyParameterFromQuery]
+    public string? LogoutId { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (HttpMethods.IsPost(HttpContext.Request.Method))
+        {
+            await PerformLogout();
+            return;
+        }
+
+        var context = await Interaction.GetLogoutContextAsync(LogoutId);
+        if (context?.ShowSignoutPrompt == false || HttpContext.User.Identity?.IsAuthenticated != true)
+        {
+            await PerformLogout();
+        }
+    }
+
+    private async Task PerformLogout()
+    {
+        await SignInManager.SignOutAsync();
+        await HttpContext.SignOutAsync(IdentityConstants.ExternalScheme);
+        Logger.LogInformation("User logged out.");
+
+        var logoutRequest = await Interaction.GetLogoutContextAsync(LogoutId);
+
+        if (logoutRequest?.PostLogoutRedirectUri != null)
+        {
+            NavigationManager.NavigateTo(logoutRequest.PostLogoutRedirectUri);
+        }
+        else
+        {
+            NavigationManager.NavigateTo($"Account/LoggedOut?logoutId={LogoutId}");
+        }
+    }
+}

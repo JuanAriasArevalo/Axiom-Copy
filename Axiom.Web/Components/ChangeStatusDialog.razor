@@ -1,0 +1,36 @@
+@inject DialogService Dialog
+
+<RadzenStack Orientation="Orientation.Vertical">
+    <RadzenRow class="rz-pb-2">
+        <RadzenText Text="Change Status" TextStyle="TextStyle.DisplayH5" TextAlign="TextAlign.Center"/>
+    </RadzenRow>
+    <RadzenRow JustifyContent="JustifyContent.SpaceAround">
+        <RadzenColumn Size="3">
+            <RadzenText Text="Select Status"/>
+        </RadzenColumn>
+        <RadzenColumn Size="5">
+            <RadzenDropDown TValue="string" Data="StatusOptions" @bind-Value="_newStatus"/>
+        </RadzenColumn>
+    </RadzenRow>
+    <RadzenRow class="rz-pt-3" JustifyContent="JustifyContent.Right" Gap="2rem">
+        <RadzenButton Icon="cancel" Text="Cancel" Click="@Cancel" ButtonStyle="ButtonStyle.Light"/>
+        <RadzenButton Icon="check_circle" Text="Confirm" Click="@Confirm"/>
+    </RadzenRow>
+</RadzenStack>
+
+@code {
+    [Parameter][EditorRequired] public required List<string> StatusOptions { get; set; }
+
+    private string _newStatus = string.Empty;
+
+    private void Cancel()
+    {
+        Dialog.Close();
+    }
+
+    private void Confirm()
+    {
+        Dialog.Close(_newStatus);
+    }
+
+}

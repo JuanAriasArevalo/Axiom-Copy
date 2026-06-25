@@ -1,0 +1,17 @@
+<svg width="960" height="320" viewBox="0 0 960 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="g1" x1="70" y1="40" x2="255" y2="248" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1E3A8A"/>
+      <stop offset="0.48" stop-color="#2563EB"/>
+      <stop offset="1" stop-color="#06B6D4"/>
+    </linearGradient>
+    <linearGradient id="g2" x1="80" y1="238" x2="210" y2="140" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1D4ED8"/>
+      <stop offset="1" stop-color="#38BDF8"/>
+    </linearGradient>
+  </defs>
+  <path d="M151 52c15-26 53-26 68 0l71 122c15 26-4 58-33 58h-22c-11 0-20-6-26-15l-39-66-39 68c-5 8-14 13-23 13h-26c-29 0-48-32-33-58L151 52z" fill="url(#g1)"/>
+  <path d="M69 204c-10 16 2 37 21 37h40c10 0 19-5 24-13l48-83c6-10-5-22-16-17l-82 34c-15 6-27 17-35 42z" fill="url(#g2)"/>
+  <text x="330" y="162" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="86" font-weight="800" fill="#0B1220">Axiom</text>
+  <text x="334" y="220" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="30" font-weight="400" fill="#64748B">Unified Data, Smarter Business</text>
+</svg>

@@ -1,0 +1,42 @@
+.ax-landing-shell {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 2rem;
+    background: #f8fafc;
+}
+
+.ax-landing-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2rem;
+}
+
+.ax-landing-logo {
+    width: min(360px, 78vw);
+    height: auto;
+    display: block;
+}
+
+.ax-landing-login {
+    min-width: 9rem;
+    min-height: 2.75rem;
+    border: 0;
+    border-radius: 8px;
+    padding: 0.75rem 1.5rem;
+    background: #155eef;
+    color: #ffffff;
+    font: 700 1rem/1 Inter, "Segoe UI", Arial, sans-serif;
+    cursor: pointer;
+    box-shadow: 0 10px 22px rgba(21, 94, 239, 0.22);
+}
+
+.ax-landing-login:hover {
+    background: #0f4fd4;
+}
+
+.ax-landing-login:focus-visible {
+    outline: 3px solid rgba(21, 94, 239, 0.25);
+    outline-offset: 3px;
+}

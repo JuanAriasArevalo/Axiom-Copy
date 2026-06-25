@@ -1,0 +1,71 @@
+@inherits LayoutComponentBase
+
+<RadzenLayout>
+    <RadzenSidebar @bind-Expanded="_sidebarExpanded">
+        <div class="p-3">
+            <a class="ax-brand" href="/">
+                <img class="ax-brand-logo" src="brand/axiom-icon.svg" alt="Axiom" />
+                <div>
+                    <div class="ax-brand-wordmark text-white">Axiom</div>
+                    <div class="ax-brand-tagline">Unified Data, Smarter Business</div>
+                </div>
+            </a>
+        </div>
+
+        <RadzenPanelMenu>
+            <RadzenPanelMenuItem Text="Dashboard" Icon="dashboard" Path="/" />
+            <RadzenPanelMenuItem Text="Accounting" Icon="account_balance" Path="/accounting" />
+            <RadzenPanelMenuItem Text="Accounts Payable" Icon="request_quote" Path="/accounts-payable" />
+            <RadzenPanelMenuItem Text="Accounts Receivable" Icon="receipt_long" Path="/accounts-receivable" />
+            <RadzenPanelMenuItem Text="Banking" Icon="account_balance_wallet" Path="/banking" />
+            <RadzenPanelMenuItem Text="Inventory" Icon="inventory_2" Path="/inventory" />
+            <RadzenPanelMenuItem Text="Reports" Icon="bar_chart" Path="/reports" />
+            <RadzenPanelMenuItem Text="Administration" Icon="settings">
+                <RadzenPanelMenuItem Text="Companies" Icon="business" Path="/admin/companies" />
+                <RadzenPanelMenuItem Text="Users" Icon="group" Path="/admin/users" />
+                <RadzenPanelMenuItem Text="Roles" Icon="admin_panel_settings" Path="/admin/roles" />
+            </RadzenPanelMenuItem>
+        </RadzenPanelMenu>
+    </RadzenSidebar>
+
+    <RadzenHeader>
+        <div class="d-flex align-items-center justify-content-between px-3" style="height:64px;">
+            <div class="d-flex align-items-center gap-2">
+                <RadzenButton Icon="menu" ButtonStyle="ButtonStyle.Light" Variant="Variant.Flat" Click="@ToggleSidebar" />
+                <div>
+                    <h1 class="ax-page-title">Axiom</h1>
+                    <div class="ax-page-subtitle">Unified Data, Smarter Business</div>
+                </div>
+            </div>
+
+            <div class="d-flex align-items-center gap-2">
+                <RadzenButton Icon="notifications" ButtonStyle="ButtonStyle.Light" Variant="Variant.Flat" />
+                <RadzenProfileMenu>
+                    <Template>
+                        <RadzenIcon Icon="account_circle" />
+                    </Template>
+                    <ChildContent>
+                        <RadzenProfileMenuItem Text="Profile" Icon="person" Path="/profile" />
+                        <RadzenProfileMenuItem Text="Settings" Icon="settings" Path="/settings" />
+                        <RadzenProfileMenuItem Text="Logout" Icon="logout" Path="/logout" />
+                    </ChildContent>
+                </RadzenProfileMenu>
+            </div>
+        </div>
+    </RadzenHeader>
+
+    <RadzenBody>
+        <main class="p-4">
+            @Body
+        </main>
+    </RadzenBody>
+</RadzenLayout>
+
+@code {
+    private bool _sidebarExpanded = true;
+
+    private void ToggleSidebar()
+    {
+        _sidebarExpanded = !_sidebarExpanded;
+    }
+}
